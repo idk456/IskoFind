@@ -1,0 +1,53 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - IskoFind PUP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            pup: {
+                                maroon: '#800000',
+                                dark: '#5C0000',
+                                gold: '#FFC107',
+                                goldDark: '#E0A800',
+                                bg: '#FAF9F6',
+                                charcoal: '#252525'
+                            }
+                        }
+                    }
+                }
+            }
+    </script>
+</head>
+<body class="bg-pup-bg text-pup-charcoal antialiased">
+    @if (TempData["ToastSuccess"] != null)
+    {
+        <div id="mvc-toast" class="fixed top-4 right-4 z-50 bg-emerald-800 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-semibold">
+            @TempData["ToastSuccess"]
+        </div>
+    }
+    @if (TempData["ToastError"] != null)
+    {
+        <div id="mvc-toast" class="fixed top-4 right-4 z-50 bg-red-800 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-semibold">
+            @TempData["ToastError"]
+        </div>
+    }
+
+    @RenderBody()
+
+    <script>
+            lucide.createIcons();
+            setTimeout(() => {
+                const t = document.getElementById('mvc-toast');
+                if (t) t.remove();
+            }, 3500);
+    </script>
+</body>
+</html>
