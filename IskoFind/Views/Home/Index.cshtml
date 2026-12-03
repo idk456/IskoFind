@@ -1,5 +1,6 @@
 ﻿@model IskoFind.Models.DashboardViewModel
-@using IskoFind.Services
+@using System.Linq
+
 @{
     ViewData["Title"] = "PUP Lost and Found Management System";
     var user = Model.CurrentUser;
@@ -7,7 +8,7 @@
 
 @if (user == null)
 {
-    <!-- PUBLIC LANDING & AUTH VIEW -->
+    <!-- PUBLIC LANDING AND AUTHENTICATION VIEW -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
@@ -20,8 +21,8 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="document.getElementById('auth-modal').classList.remove('hidden')" class="px-4 py-2 text-sm font-bold text-pup-maroon hover:bg-pup-maroon/5 rounded-xl">Log In</button>
-                <button onclick="document.getElementById('register-modal').classList.remove('hidden')" class="px-4 py-2 text-sm font-bold bg-pup-maroon text-white rounded-xl hover:bg-pup-dark">Register</button>
+                <button type="button" onclick="document.getElementById('auth-modal').classList.remove('hidden')" class="px-4 py-2 text-sm font-bold text-pup-maroon hover:bg-pup-maroon/5 rounded-xl">Log In</button>
+                <button type="button" onclick="document.getElementById('register-modal').classList.remove('hidden')" class="px-4 py-2 text-sm font-bold bg-pup-maroon text-white rounded-xl hover:bg-pup-dark">Register</button>
             </div>
         </div>
     </header>
@@ -29,7 +30,7 @@
     <section class="bg-gradient-to-br from-pup-maroon via-pup-dark to-[#3b0000] text-white py-20 px-4">
         <div class="max-w-5xl mx-auto text-center space-y-6">
             <span class="inline-block px-4 py-1.5 rounded-full bg-white/10 text-pup-gold text-xs font-bold">
-                Polytechnic University of the Philippines • Centralized Lost & Found
+                Polytechnic University of the Philippines • Centralized Lost &amp; Found
             </span>
             <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight">
                 Lost something? <span class="text-pup-gold">Let's find it together.</span>
@@ -38,39 +39,24 @@
                 “A safer and smarter way for PUP students to report, discover, and recover lost belongings. Connecting Iskolars, one recovered item at a time.”
             </p>
             <div class="flex flex-wrap justify-center gap-3 pt-4">
-                <button onclick="document.getElementById('auth-modal').classList.remove('hidden')" class="px-6 py-3.5 bg-pup-gold text-pup-charcoal font-bold rounded-xl shadow-lg hover:bg-pup-goldDark">
+                <button type="button" onclick="document.getElementById('auth-modal').classList.remove('hidden')" class="px-6 py-3.5 bg-pup-gold text-pup-charcoal font-bold rounded-xl shadow-lg hover:bg-pup-goldDark">
                     Report a Missing Item
                 </button>
-                <button onclick="document.getElementById('auth-modal').classList.remove('hidden')" class="px-6 py-3.5 bg-white text-pup-maroon font-bold rounded-xl shadow-lg hover:bg-gray-100">
+                <button type="button" onclick="document.getElementById('auth-modal').classList.remove('hidden')" class="px-6 py-3.5 bg-white text-pup-maroon font-bold rounded-xl shadow-lg hover:bg-gray-100">
                     Report a Found Item
                 </button>
-            </div>
-
-            <!-- Instant Demo Login Form -->
-            <div class="pt-6 flex justify-center gap-4 text-xs">
-                <form asp-action="Login" method="post">
-                    <input type="hidden" name="email" value="juandelacruz@iskolarngbayan.pup.edu.ph" />
-                    <input type="hidden" name="password" value="password123" />
-                    <button type="submit" class="underline text-pup-gold font-semibold">Demo Login: Student (Juan)</button>
-                </form>
-                <span>•</span>
-                <form asp-action="Login" method="post">
-                    <input type="hidden" name="email" value="osas.lostandfound@pup.edu.ph" />
-                    <input type="hidden" name="password" value="admin123" />
-                    <button type="submit" class="underline text-pup-gold font-semibold">Demo Login: OSAS Admin</button>
-                </form>
             </div>
         </div>
     </section>
 
-    <!-- Login Modal -->
+    <!-- LOGIN MODAL -->
     <div id="auth-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-xl font-extrabold text-gray-900">Iskolar Sign In</h2>
-                <button onclick="document.getElementById('auth-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-700">✕</button>
+                <button type="button" onclick="document.getElementById('auth-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-700">✕</button>
             </div>
-            <form asp-action="Login" method="post" class="space-y-4">
+            <form asp-controller="Home" asp-action="Login" method="post" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold uppercase text-gray-700 mb-1">PUP Institutional Email</label>
                     <input type="email" name="email" required placeholder="name@iskolarngbayan.pup.edu.ph" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
@@ -84,27 +70,28 @@
         </div>
     </div>
 
-    <!-- Register Modal -->
+    <!-- REGISTRATION MODAL -->
     <div id="register-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-xl font-extrabold text-gray-900">PUP Student Registration</h2>
-                <button onclick="document.getElementById('register-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-700">✕</button>
+                <button type="button" onclick="document.getElementById('register-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-700">✕</button>
             </div>
-            <form asp-action="Register" method="post" class="space-y-3">
-                <input type="text" name="FullName" required placeholder="Full Name" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="text" name="StudentNumber" required placeholder="PUP Student Number (Private)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="email" name="Email" required placeholder="PUP Email (@@iskolarngbayan.pup.edu.ph)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="text" name="Campus" value="PUP Sta. Mesa (Main Campus)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="text" name="College" required placeholder="College / Department (e.g., CCIS)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="text" name="ProgramYear" required placeholder="Program & Year Level (e.g., BSIT 3-1)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="password" name="Password" required placeholder="Password" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <button type="submit" class="w-full py-3 bg-pup-maroon text-white font-bold rounded-xl">Verify & Create Account</button>
+            <form asp-controller="Home" asp-action="Register" method="post" class="space-y-3">
+                <input type="text" name="fullName" required placeholder="Full Name" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                <input type="text" name="studentNumber" required placeholder="PUP Student Number (Private)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                <input type="email" name="email" required placeholder="PUP Email (name@iskolarngbayan.pup.edu.ph)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                <input type="text" name="campus" value="PUP Sta. Mesa (Main Campus)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                <input type="text" name="college" required placeholder="College / Department (e.g., CCIS)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                <input type="text" name="programYear" required placeholder="Program &amp; Year Level (e.g., BSIT 3-1)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                <input type="password" name="password" required placeholder="Password" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                <button type="submit" class="w-full py-3 bg-pup-maroon text-white font-bold rounded-xl">Create Account</button>
             </form>
         </div>
     </div>
 }
-else
+
+@if (user != null)
 {
     <!-- AUTHENTICATED MVC DASHBOARD -->
     <div class="min-h-screen flex flex-col">
@@ -117,18 +104,20 @@ else
                     <span class="font-extrabold text-xl text-pup-maroon">Isko<span class="text-pup-charcoal">Find</span></span>
                 </div>
                 <div class="flex items-center gap-3">
-                    <span class="text-xs font-semibold text-gray-600 hidden sm:inline">Mabuhay, @user.FullName (@user.Role.ToUpper())</span>
-                    <button onclick="document.getElementById('report-modal').classList.remove('hidden')" class="px-4 py-2 bg-pup-maroon text-white text-xs font-bold rounded-xl hover:bg-pup-dark">
+                    <span class="text-xs font-semibold text-gray-600 hidden sm:inline">Mabuhay, @user.FullName (@Model.CurrentUserRole)</span>
+                    <button type="button" onclick="document.getElementById('report-modal').classList.remove('hidden')" class="px-4 py-2 bg-pup-maroon text-white text-xs font-bold rounded-xl hover:bg-pup-dark">
                         + Report Item
                     </button>
-                    <a asp-action="Logout" class="px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 rounded-xl">Logout</a>
+                    <form asp-controller="Home" asp-action="Logout" method="post">
+                        <button type="submit" class="px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 rounded-xl">Logout</button>
+                    </form>
                 </div>
             </div>
         </header>
 
         <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-            <!-- Filter & Search Form (GET to HomeController.Index) -->
-            <form method="get" asp-action="Index" class="bg-white p-4 rounded-2xl border border-gray-200 flex flex-wrap gap-3 items-center">
+            <!-- SEARCH AND FILTER -->
+            <form method="get" asp-controller="Home" asp-action="Index" class="bg-white p-4 rounded-2xl border border-gray-200 flex flex-wrap gap-3 items-center">
                 <input type="text" name="search" value="@Model.SearchQuery" placeholder="Search missing or found items..." class="flex-1 min-w-[200px] px-4 py-2 border rounded-xl text-sm" />
                 <select name="tab" class="px-3 py-2 border rounded-xl text-xs font-semibold">
                     <option value="all" selected="@(Model.ActiveTab == "all")">All Items</option>
@@ -139,49 +128,52 @@ else
                 <button type="submit" class="px-5 py-2 bg-pup-maroon text-white text-xs font-bold rounded-xl">Filter</button>
             </form>
 
-            <!-- Feed Grid -->
+            <!-- FEED GRID -->
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach (var item in Model.Items)
                 {
-                    var poster = IskoFindStore.Users.FirstOrDefault(u => u.Id == item.UserId);
+                    var posterName = item.User?.FullName ?? "PUP Iskolar";
+                    var imagePath = item.Images?.FirstOrDefault()?.ImagePath;
+
                     <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col">
                         <div class="p-4 bg-gray-100 flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase text-white @(item.Type == "missing" ? "bg-red-600" : "bg-blue-700")">
-                                @item.Type
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase text-white @(item.ItemType == "missing" ? "bg-red-600" : "bg-blue-700")">
+                                @item.ItemType
                             </span>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white border">
-                                @item.Status
-                            </span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white border">@item.Status</span>
                         </div>
-                        @if (!string.IsNullOrEmpty(item.Image))
+
+                        @if (!string.IsNullOrWhiteSpace(imagePath))
                         {
-                            <img src="@item.Image" class="h-44 w-full object-cover @(item.BlurSensitive && item.UserId != user.Id ? "blur-sm" : "")" />
+                            <img src="@imagePath" alt="@item.Title" class="h-44 w-full object-cover @(item.BlurSensitive && item.UserId != user.Id ? "blur-sm" : "")" />
                         }
+
                         <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
                             <div>
                                 <h3 class="font-bold text-lg text-gray-900">@item.Title</h3>
                                 <p class="text-xs text-gray-600 mt-1">@item.Description</p>
                                 <div class="mt-3 text-xs text-gray-500 space-y-1">
-                                    <p><strong>Location:</strong> @item.Location (@item.SpecificSpot)</p>
-                                    <p><strong>Date:</strong> @item.Date • @item.Time</p>
-                                    <p><strong>Posted by:</strong> @(poster?.FullName ?? "PUP Iskolar")</p>
+                                    <p><strong>Location:</strong> @item.Location</p>
+                                    @if (!string.IsNullOrWhiteSpace(item.SpecificSpot))
+                                    {
+                                        <p><strong>Specific spot:</strong> @item.SpecificSpot</p>
+                                    }
+                                    <p><strong>Date:</strong> @item.DateOccurred.ToString("yyyy-MM-dd") • @item.DateOccurred.ToString("HH:mm")</p>
+                                    <p><strong>Posted by:</strong> @posterName</p>
                                 </div>
                             </div>
 
                             <div class="pt-3 border-t border-gray-100 flex gap-2">
-                                @if (item.UserId != user.Id && item.Type == "found" && item.Status != "Successfully Returned")
+                                @if (item.UserId != user.Id && item.ItemType == "found" && item.Status != "Successfully Returned")
                                 {
-                                    <button onclick="openClaimForm('@item.Id', '@item.Title')" class="flex-1 py-2 bg-pup-maroon text-white text-xs font-bold rounded-xl">
-                                        Claim This Item
-                                    </button>
+                                    <button type="button" data-item-id="@item.ItemId" data-item-title="@item.Title" onclick="openClaimForm(this.dataset.itemId, this.dataset.itemTitle)" class="flex-1 py-2 bg-pup-maroon text-white text-xs font-bold rounded-xl">Claim This Item</button>
                                 }
-                                else if (item.UserId == user.Id && item.Status != "Successfully Returned")
+
+                                @if (item.UserId == user.Id && item.Status != "Successfully Returned")
                                 {
-                                    <form asp-action="MarkReturned" method="post" class="flex-1">
-                                        <input type="hidden" name="itemId" value="@item.Id" />
-                                        <button type="submit" class="w-full py-2 bg-emerald-700 text-white text-xs font-bold rounded-xl">
-                                            Mark Returned
-                                        </button>
+                                    <form asp-controller="Home" asp-action="MarkReturned" method="post" class="flex-1">
+                                        <input type="hidden" name="itemId" value="@item.ItemId" />
+                                        <button type="submit" class="w-full py-2 bg-emerald-700 text-white text-xs font-bold rounded-xl">Mark Returned</button>
                                     </form>
                                 }
                             </div>
@@ -192,49 +184,49 @@ else
         </main>
     </div>
 
-    <!-- Report Item Modal -->
+    <!-- REPORT ITEM MODAL -->
     <div id="report-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-xl font-extrabold">Report Lost or Found Item</h2>
-                <button onclick="document.getElementById('report-modal').classList.add('hidden')" class="text-gray-400">✕</button>
+                <button type="button" onclick="document.getElementById('report-modal').classList.add('hidden')" class="text-gray-400">✕</button>
             </div>
-            <form asp-action="CreateReport" method="post" enctype="multipart/form-data" class="space-y-3">
-                <select name="Type" class="w-full px-3.5 py-2 border rounded-xl text-sm font-bold">
+            <form asp-controller="Home" asp-action="CreateReport" method="post" enctype="multipart/form-data" class="space-y-3">
+                <select name="type" class="w-full px-3.5 py-2 border rounded-xl text-sm font-bold">
                     <option value="found">I Found an Item</option>
                     <option value="missing">I Lost an Item</option>
                 </select>
-                <input type="text" name="Title" required placeholder="Item Name (e.g., Maroon Aquaflask)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <select name="Category" class="w-full px-3.5 py-2 border rounded-xl text-sm">
-                    <option value="ids">Student IDs & Cards</option>
-                    <option value="wallets">Wallets & Purses</option>
+                <input type="text" name="title" required placeholder="Item Name (e.g., Maroon Aquaflask)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                <select name="category" class="w-full px-3.5 py-2 border rounded-xl text-sm">
+                    <option value="ids">Student IDs &amp; Cards</option>
+                    <option value="wallets">Wallets &amp; Purses</option>
                     <option value="phones">Mobile Phones</option>
                     <option value="electronics">Electronic Devices</option>
-                    <option value="tumblers">Water Bottles & Tumblers</option>
+                    <option value="tumblers">Water Bottles &amp; Tumblers</option>
                     <option value="other">Other Belongings</option>
                 </select>
-                <textarea name="Description" required rows="3" placeholder="Color, brand, stickers, condition..." class="w-full px-3.5 py-2 border rounded-xl text-sm"></textarea>
-                <input type="text" name="Location" required placeholder="Campus Wing / Landmark (e.g., Lagoon, South Wing)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="text" name="SpecificSpot" placeholder="Floor / Room / Stall" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="file" name="photoFile" accept="image/*" class="w-full text-xs" />
+                <textarea name="description" required rows="3" placeholder="Color, brand, stickers, condition..." class="w-full px-3.5 py-2 border rounded-xl text-sm"></textarea>
+                <input type="text" name="location" required placeholder="Campus Wing / Landmark (e.g., Lagoon, South Wing)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                <input type="text" name="specificSpot" placeholder="Floor / Room / Stall" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                <input type="file" name="photoFile" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs" />
                 <label class="flex items-center gap-2 text-xs">
-                    <input type="checkbox" name="BlurSensitive" value="true" /> Blur sensitive ID details
+                    <input type="checkbox" name="blurSensitive" value="true" /> Blur sensitive ID details
                 </label>
                 <button type="submit" class="w-full py-3 bg-pup-maroon text-white font-bold rounded-xl">Publish Report</button>
             </form>
         </div>
     </div>
 
-    <!-- Claim Modal -->
+    <!-- CLAIM MODAL -->
     <div id="claim-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
             <h3 class="text-lg font-extrabold mb-1">Verify Ownership</h3>
             <p id="claim-item-title" class="text-xs text-pup-maroon font-bold mb-4"></p>
-            <form asp-action="SubmitClaim" method="post" class="space-y-3">
-                <input type="hidden" id="claim-item-id" name="ItemId" />
-                <textarea name="Explanation" required rows="2" placeholder="Why does this item belong to you?" class="w-full px-3.5 py-2 border rounded-xl text-sm"></textarea>
-                <textarea name="UniqueDetails" required rows="2" placeholder="Unique identifying marks or contents..." class="w-full px-3.5 py-2 border rounded-xl text-sm"></textarea>
-                <input type="text" name="LostDateLocation" required placeholder="Date & location lost" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+            <form asp-controller="Home" asp-action="SubmitClaim" method="post" class="space-y-3">
+                <input type="hidden" id="claim-item-id" name="itemId" />
+                <textarea name="explanation" required rows="2" placeholder="Why does this item belong to you?" class="w-full px-3.5 py-2 border rounded-xl text-sm"></textarea>
+                <textarea name="uniqueDetails" required rows="2" placeholder="Unique identifying marks or contents..." class="w-full px-3.5 py-2 border rounded-xl text-sm"></textarea>
+                <input type="text" name="lostDateLocation" required placeholder="Date &amp; location lost" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
                 <div class="flex gap-2 pt-2">
                     <button type="button" onclick="document.getElementById('claim-modal').classList.add('hidden')" class="flex-1 py-2 border rounded-xl text-xs font-bold">Cancel</button>
                     <button type="submit" class="flex-1 py-2 bg-pup-maroon text-white rounded-xl text-xs font-bold">Submit Claim</button>
@@ -246,7 +238,7 @@ else
     <script>
         function openClaimForm(id, title) {
             document.getElementById('claim-item-id').value = id;
-            document.getElementById('claim-item-title').innerText = title;
+            document.getElementById('claim-item-title').textContent = title;
             document.getElementById('claim-modal').classList.remove('hidden');
         }
     </script>

@@ -72,10 +72,16 @@ namespace IskoFind.Models
 
     public class DashboardViewModel
     {
-        public StudentUser? CurrentUser { get; set; }
-        public List<LostFoundItem> Items { get; set; } = new();
-        public List<ClaimRequest> Claims { get; set; } = new();
-        public List<Conversation> Conversations { get; set; } = new();
+        public IskoFind.Models.Entities.ApplicationUser? CurrentUser { get; set; }
+
+        public string CurrentUserRole { get; set; } = "STUDENT";
+
+        public List<IskoFind.Models.Entities.Item> Items { get; set; } = new();
+
+        public List<IskoFind.Models.Entities.Claim> Claims { get; set; } = new();
+
+        public List<IskoFind.Models.Entities.Conversation> Conversations { get; set; } = new();
+
         public string ActiveTab { get; set; } = "all";
         public string SearchQuery { get; set; } = string.Empty;
         public string CategoryFilter { get; set; } = "all";
