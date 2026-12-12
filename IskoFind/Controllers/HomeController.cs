@@ -290,10 +290,23 @@ namespace IskoFind.Controllers
             string? distinguishingFeatures,
             DateTime? dateOccurred)
         {
+            // Log at action entry so early validation returns are observable.
+            // The ContentType is diagnostic only; actual validation uses file signatures.
+            _logger.LogInformation(
+                "CreateReport received. Type={Type}, ModelStateValid={ModelStateValid}, " +
+                "HasPhoto={HasPhoto}, FileLength={FileLength}, ContentType={ContentType}, Extension={Extension}",
+                type,
+                ModelState.IsValid,
+                photoFile != null && photoFile.Length > 0,
+                photoFile?.Length,
+                photoFile?.ContentType,
+                photoFile == null ? null : Path.GetExtension(photoFile.FileName));
+
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null)
             {
+                _logger.LogWarning("CreateReport rejected because no authenticated user was found.");
                 TempData["ToastError"] = "Please log in before submitting a report.";
                 return RedirectToAction(nameof(Index));
             }
@@ -302,6 +315,7 @@ namespace IskoFind.Controllers
                 string.IsNullOrWhiteSpace(description) ||
                 string.IsNullOrWhiteSpace(location))
             {
+                _logger.LogWarning("CreateReport rejected because required report fields were missing.");
                 TempData["ToastError"] = "Please complete the required item details.";
                 return RedirectToAction(nameof(Index));
             }
@@ -310,64 +324,84 @@ namespace IskoFind.Controllers
 
             if (itemType != "found" && itemType != "missing")
             {
+                _logger.LogWarning("CreateReport rejected because report type was invalid. Type={Type}", type);
                 TempData["ToastError"] = "Invalid report type.";
                 return RedirectToAction(nameof(Index));
             }
+
             string? imagePath = null;
+            string? physicalImagePath = null;
 
             try
             {
                 imagePath = await SaveItemImageAsync(photoFile);
+
+                if (!string.IsNullOrWhiteSpace(imagePath))
+                {
+                    var webRoot = _environment.WebRootPath
+                        ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
+
+                    // SaveItemImageAsync only returns a server-generated path under this folder.
+                    physicalImagePath = Path.Combine(
+                        webRoot,
+                        imagePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                }
+
+                var item = new Item
+                {
+                    UserId = user.Id,
+                    Title = title.Trim(),
+                    Category = string.IsNullOrWhiteSpace(category) ? "other" : category.Trim(),
+                    Description = description.Trim(),
+                    ItemType = itemType,
+                    DateOccurred = dateOccurred ?? DateTime.UtcNow,
+                    Campus = user.Campus ?? "PUP Sta. Mesa (Main Campus)",
+                    Location = location.Trim(),
+                    SpecificSpot = specificSpot?.Trim(),
+                    CurrentCustody = currentCustody?.Trim(),
+                    SecretDetail = secretDetail?.Trim(),
+                    DistinguishingFeatures = distinguishingFeatures?.Trim(),
+                    BlurSensitive = blurSensitive,
+                    Status = itemType == "found" ? "Unclaimed" : "Missing",
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                if (!string.IsNullOrWhiteSpace(imagePath))
+                {
+                    // The configured Item.Images relationship lets EF Core insert
+                    // the Item and its ItemImage in the same SaveChanges transaction.
+                    item.Images.Add(new ItemImage
+                    {
+                        ImagePath = imagePath,
+                        UploadedAt = DateTime.UtcNow
+                    });
+                }
+
+                _context.Items.Add(item);
+                await _context.SaveChangesAsync();
+
             }
-            catch (Exception ex)
+            catch (InvalidDataException ex)
             {
-                _logger.LogError(
+                _logger.LogWarning(
                     ex,
-                    "Image upload failed. File: {FileName}, Size: {FileSize}, ContentType: {ContentType}",
-                    photoFile?.FileName,
+                    "CreateReport rejected an invalid image. FileSize={FileSize}, ContentType={ContentType}",
                     photoFile?.Length,
                     photoFile?.ContentType);
 
-                TempData["ToastError"] =
-                    "Image upload failed. Check the application log for details.";
-
+                TryDeleteUploadedImage(physicalImagePath);
+                TempData["ToastError"] = ex.Message;
                 return RedirectToAction(nameof(Index));
             }
-
-            var item = new Item
+            catch (Exception ex)
             {
-                UserId = user.Id,
-                Title = title.Trim(),
-                Category = category?.Trim() ?? "other",
-                Description = description.Trim(),
-                ItemType = itemType,
-                DateOccurred = dateOccurred ?? DateTime.UtcNow,
-                Campus = user.Campus ?? "PUP Sta. Mesa (Main Campus)",
-                Location = location.Trim(),
-                SpecificSpot = specificSpot?.Trim(),
-                CurrentCustody = currentCustody?.Trim(),
-                SecretDetail = secretDetail?.Trim(),
-                DistinguishingFeatures = distinguishingFeatures?.Trim(),
-                BlurSensitive = blurSensitive,
-                Status = itemType == "found" ? "Unclaimed" : "Missing",
-                CreatedAt = DateTime.UtcNow
-            };
+                _logger.LogError(ex, "CreateReport failed while saving the report or its image.");
 
-            _context.Items.Add(item);
-            await _context.SaveChangesAsync();
-
-            // Store the image separately from the item record.
-            if (!string.IsNullOrWhiteSpace(imagePath))
-            {
-                var itemImage = new ItemImage
-                {
-                    ItemId = item.ItemId,
-                    ImagePath = imagePath,
-                    UploadedAt = DateTime.UtcNow
-                };
-
-                _context.ItemImages.Add(itemImage);
-                await _context.SaveChangesAsync();
+                // SaveChangesAsync is atomic for this relational EF Core operation.
+                // If it fails, remove the file that was written for this request.
+                TryDeleteUploadedImage(physicalImagePath);
+                TempData["ToastError"] = "The report could not be published. Please try again.";
+                return RedirectToAction(nameof(Index));
             }
 
             TempData["ToastSuccess"] =
@@ -519,32 +553,64 @@ namespace IskoFind.Controllers
 
             if (photoFile.Length > MaxImageSize)
             {
-                throw new InvalidOperationException("The image must be 5 MB or smaller.");
+                throw new InvalidDataException("The image must be 5 MB or smaller.");
             }
 
             var extension = Path.GetExtension(photoFile.FileName).ToLowerInvariant();
-
-            var allowedTypes = new Dictionary<string, string>
+            if (extension is not ".jpg" and not ".jpeg" and not ".png" and not ".webp")
             {
-                { ".jpg", "image/jpeg" },
-                { ".jpeg", "image/jpeg" },
-                { ".png", "image/png" },
-                { ".webp", "image/webp" }
-            };
+                throw new InvalidDataException("Only JPG, JPEG, PNG, and WEBP images are allowed.");
+            }
 
-            if (!allowedTypes.TryGetValue(extension, out var expectedContentType) ||
-                !string.Equals(
-                    photoFile.ContentType,
-                    expectedContentType,
-                    StringComparison.OrdinalIgnoreCase))
+            // Validate the actual file signature. ContentType is supplied by the client
+            // and is intentionally not treated as authoritative.
+            var header = new byte[12];
+            var bytesRead = 0;
+
+            await using (var input = photoFile.OpenReadStream())
             {
-                throw new InvalidOperationException(
-                    "Only JPG, JPEG, PNG, and WEBP images are allowed.");
+                while (bytesRead < header.Length)
+                {
+                    var count = await input.ReadAsync(header.AsMemory(bytesRead, header.Length - bytesRead));
+                    if (count == 0)
+                    {
+                        break;
+                    }
+
+                    bytesRead += count;
+                }
+            }
+
+            if (bytesRead < header.Length)
+            {
+                throw new InvalidDataException("The uploaded file is not a valid supported image.");
+            }
+
+            var isJpeg = header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
+            var isPng = header.AsSpan(0, 8).SequenceEqual(
+                new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
+            var isWebp = header[0] == (byte)'R' &&
+                         header[1] == (byte)'I' &&
+                         header[2] == (byte)'F' &&
+                         header[3] == (byte)'F' &&
+                         header[8] == (byte)'W' &&
+                         header[9] == (byte)'E' &&
+                         header[10] == (byte)'B' &&
+                         header[11] == (byte)'P';
+
+            var signatureMatchesExtension =
+                ((extension is ".jpg" or ".jpeg") && isJpeg) ||
+                (extension == ".png" && isPng) ||
+                (extension == ".webp" && isWebp);
+
+            if (!signatureMatchesExtension)
+            {
+                throw new InvalidDataException(
+                    "The file contents do not match the selected image format. Please upload a valid JPG, PNG, or WEBP image.");
             }
 
             var webRoot = _environment.WebRootPath
                 ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
-
             var uploadFolder = Path.Combine(webRoot, "uploads", "items");
 
             Directory.CreateDirectory(uploadFolder);
@@ -553,12 +619,56 @@ namespace IskoFind.Controllers
             var fileName = $"{Guid.NewGuid():N}{extension}";
             var fullPath = Path.Combine(uploadFolder, fileName);
 
-            await using (var stream = new FileStream(fullPath, FileMode.CreateNew))
+            var fileCreatedByThisRequest = false;
+            try
             {
-                await photoFile.CopyToAsync(stream);
+                await using (var output = new FileStream(
+                    fullPath,
+                    FileMode.CreateNew,
+                    FileAccess.Write,
+                    FileShare.None))
+                {
+                    fileCreatedByThisRequest = true;
+
+                    // Open a fresh stream because the signature-checking stream was consumed.
+                    await using var source = photoFile.OpenReadStream();
+                    await source.CopyToAsync(output);
+                }
+            }
+            catch
+            {
+                // Never remove a path that this request did not successfully create.
+                if (fileCreatedByThisRequest)
+                {
+                    TryDeleteUploadedImage(fullPath);
+                }
+
+                throw;
             }
 
             return $"/uploads/items/{fileName}";
         }
+
+        private void TryDeleteUploadedImage(string? fullPath)
+        {
+            if (string.IsNullOrWhiteSpace(fullPath) || !System.IO.File.Exists(fullPath))
+            {
+                return;
+            }
+
+            try
+            {
+                System.IO.File.Delete(fullPath);
+            }
+            catch (Exception cleanupException)
+            {
+                // Cleanup errors must not replace the original upload/database error.
+                _logger.LogWarning(
+                    cleanupException,
+                    "Failed to clean up uploaded image {ImagePath}.",
+                    fullPath);
+            }
+        }
+
     }
 }

@@ -40,7 +40,11 @@ else
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+app.UseHttpsRedirection();
 
+app.UseStaticFiles();
+
+app.UseRouting();
 // Authentication must come before authorization.
 app.UseAuthentication();
 app.UseAuthorization();
