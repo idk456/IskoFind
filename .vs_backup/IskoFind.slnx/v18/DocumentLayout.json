@@ -1,0 +1,407 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "E:\\C# CODES\\IskoFind\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\iskofind.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\iskofind.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\iskofind.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\iskofind.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\itemimage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\itemimage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\iskofindmodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\iskofindmodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\data\\migrations\\20261203152444_initialiskofinddatabase.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\data\\migrations\\20261203152444_initialiskofinddatabase.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\campuslocation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\campuslocation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\report.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\report.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\notification.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\notification.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\message.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\message.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\conversationparticipant.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\conversationparticipant.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\conversation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\conversation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\claim.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\claim.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\favorite.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\favorite.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\item.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\item.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\entities\\applicationuser.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\entities\\applicationuser.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\models\\viewmodels\\dashboardviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\models\\viewmodels\\dashboardviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|e:\\c# codes\\iskofind\\iskofind\\services\\iskofindstore.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F88114F-BBBC-7F10-E7E8-645582E8028D}|IskoFind\\IskoFind.csproj|solutionrelative:iskofind\\services\\iskofindstore.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "IskoFind",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\IskoFind.csproj",
+              "RelativeDocumentMoniker": "IskoFind\\IskoFind.csproj",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\IskoFind.csproj",
+              "RelativeToolTip": "IskoFind\\IskoFind.csproj",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-12-12T16:52:24.391Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "IskoFind\\Properties\\launchSettings.json",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Properties\\launchSettings.json",
+              "RelativeToolTip": "IskoFind\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAABGAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-12T16:16:09.671Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "HomeController.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Controllers\\HomeController.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Controllers\\HomeController.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Controllers\\HomeController.cs",
+              "RelativeToolTip": "IskoFind\\Controllers\\HomeController.cs",
+              "ViewState": "AgIAAJMCAAAAAAAAAAAYwKECAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T13:42:46.57Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "20261203152444_InitialIskoFindDatabase.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Data\\Migrations\\20261203152444_InitialIskoFindDatabase.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Data\\Migrations\\20261203152444_InitialIskoFindDatabase.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Data\\Migrations\\20261203152444_InitialIskoFindDatabase.cs",
+              "RelativeToolTip": "IskoFind\\Data\\Migrations\\20261203152444_InitialIskoFindDatabase.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:24:45.084Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\appsettings.json",
+              "RelativeDocumentMoniker": "IskoFind\\appsettings.json",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\appsettings.json",
+              "RelativeToolTip": "IskoFind\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-03T15:21:40.822Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "IskoFind.csproj",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\IskoFind.csproj",
+              "RelativeDocumentMoniker": "IskoFind\\IskoFind.csproj",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\IskoFind.csproj",
+              "RelativeToolTip": "IskoFind\\IskoFind.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-12-03T15:21:31.374Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "ItemImage.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\ItemImage.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\ItemImage.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\ItemImage.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\ItemImage.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:11:02.187Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "IskoFindModels.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\IskoFindModels.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\IskoFindModels.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\IskoFindModels.cs",
+              "RelativeToolTip": "IskoFind\\Models\\IskoFindModels.cs",
+              "ViewState": "AgIAAEAAAAAAAAAAAAA2wFgAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T13:41:30.565Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Program.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Program.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Program.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Program.cs",
+              "RelativeToolTip": "IskoFind\\Program.cs",
+              "ViewState": "AgIAABsAAAAAAAAAAAAAACsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T13:43:01.305Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Views\\Home\\Index.cshtml",
+              "RelativeDocumentMoniker": "IskoFind\\Views\\Home\\Index.cshtml",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Views\\Home\\Index.cshtml",
+              "RelativeToolTip": "IskoFind\\Views\\Home\\Index.cshtml",
+              "ViewState": "AgIAAPUAAAAAAAAAAAAAAPUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-03T13:43:32.401Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "ApplicationDbContext.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Data\\ApplicationDbContext.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Data\\ApplicationDbContext.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Data\\ApplicationDbContext.cs",
+              "RelativeToolTip": "IskoFind\\Data\\ApplicationDbContext.cs",
+              "ViewState": "AgIAAGUAAAAAAAAAAAAwwJAAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:21:04.692Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "Claim.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Claim.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\Claim.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Claim.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\Claim.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAA9AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:12:14.865Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "Favorite.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Favorite.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\Favorite.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Favorite.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\Favorite.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:11:11.579Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "Item.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Item.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\Item.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Item.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\Item.cs",
+              "ViewState": "AgIAACoAAAAAAAAAAAAqwDoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:09:53.992Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "Conversation.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Conversation.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\Conversation.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Conversation.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\Conversation.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:12:15.121Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "ConversationParticipant.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\ConversationParticipant.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\ConversationParticipant.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\ConversationParticipant.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\ConversationParticipant.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:12:15.291Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "ApplicationUser.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\ApplicationUser.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\ApplicationUser.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\ApplicationUser.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\ApplicationUser.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:09:31.752Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "Message.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Message.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\Message.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Message.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\Message.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:12:15.463Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "Notification.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Notification.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\Notification.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Notification.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\Notification.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:12:15.636Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "Report.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Report.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\Report.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\Report.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\Report.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABUAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:12:15.81Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "CampusLocation.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\CampusLocation.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\Entities\\CampusLocation.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\Entities\\CampusLocation.cs",
+              "RelativeToolTip": "IskoFind\\Models\\Entities\\CampusLocation.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:12:15.989Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "DashboardViewModel.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\ViewModels\\DashboardViewModel.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Models\\ViewModels\\DashboardViewModel.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Models\\ViewModels\\DashboardViewModel.cs",
+              "RelativeToolTip": "IskoFind\\Models\\ViewModels\\DashboardViewModel.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T15:12:51.729Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Views\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "IskoFind\\Views\\Shared\\_Layout.cshtml",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Views\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "IskoFind\\Views\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-03T13:43:16.919Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "IskoFindStore.cs",
+              "DocumentMoniker": "E:\\C# CODES\\IskoFind\\IskoFind\\Services\\IskoFindStore.cs",
+              "RelativeDocumentMoniker": "IskoFind\\Services\\IskoFindStore.cs",
+              "ToolTip": "E:\\C# CODES\\IskoFind\\IskoFind\\Services\\IskoFindStore.cs",
+              "RelativeToolTip": "IskoFind\\Services\\IskoFindStore.cs",
+              "ViewState": "AgIAAFkAAAAAAAAAAAAcwG0AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T13:42:07.108Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

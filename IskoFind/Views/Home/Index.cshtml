@@ -1,245 +1,1380 @@
-﻿@model IskoFind.Models.DashboardViewModel
+﻿@model IskoFind.Models.ViewModels.DashboardViewModel
 @using System.Linq
+@using System.Text.Json
 
 @{
     ViewData["Title"] = "PUP Lost and Found Management System";
     var user = Model.CurrentUser;
+
+    var campuses = new[]
+    {
+        "PUP Sta. Mesa (Main Campus)",
+        "PUP Hasmin Building",
+        "PUP Condotel",
+        "PUP NDC Compound",
+        "PUP Taguig Branch",
+        "PUP Quezon City Branch",
+        "PUP San Juan Campus",
+        "PUP Parañaque Campus",
+        "PUP Maragondon Branch",
+        "PUP Sto. Tomas Branch",
+        "PUP Biñan Campus"
+    };
+
+    var locations = new[]
+    {
+        "Main Building - Dome",
+        "North Wing",
+        "South Wing",
+        "East Wing",
+        "West Wing",
+        "Ninoy Aquino Library and Learning Resources Center",
+        "PUP Gymnasium",
+        "University Lagoon",
+        "Freedom Park",
+        "University Chapel (Interfaith)",
+        "University Canteen / Lagoon Stalls",
+        "Engineering & Science Research Center (ESRC)",
+        "Charlie del Rosario Student Development Center",
+        "Main Entrance Gate (Teresa St.)",
+        "Pureza LRT-2 / PNR Station Exit",
+        "Other / Custom Location"
+    };
+
+    var colleges = new[]
+    {
+        "College of Engineering (CE)",
+        "College of Computer and Information Sciences (CCIS)",
+        "College of Accountancy and Finance (CAF)",
+        "College of Business Administration (CBA)",
+        "College of Arts and Letters (CAL)",
+        "College of Communication (COC)",
+        "College of Education (COED)",
+        "College of Science (CS)",
+        "College of Social Sciences and Development (CSSD)",
+        "College of Architecture, Design and the Built Environment (CADBE)",
+        "College of Tourism, Hospitality and Transportation Management (CTHTM)",
+        "Institute of Technology (ITech)"
+    };
+
+    var categories = new[]
+    {
+        new { Id = "ids", Name = "Student IDs & Cards", Icon = "id-card", Color = "bg-red-100 text-red-800" },
+        new { Id = "wallets", Name = "Wallets & Purses", Icon = "wallet", Color = "bg-amber-100 text-amber-800" },
+        new { Id = "phones", Name = "Mobile Phones", Icon = "smartphone", Color = "bg-blue-100 text-blue-800" },
+        new { Id = "electronics", Name = "Electronic Devices", Icon = "laptop", Color = "bg-indigo-100 text-indigo-800" },
+        new { Id = "chargers", Name = "Chargers & Earphones", Icon = "headphones", Color = "bg-purple-100 text-purple-800" },
+        new { Id = "bags", Name = "Bags & Backpacks", Icon = "briefcase", Color = "bg-orange-100 text-orange-800" },
+        new { Id = "keys", Name = "Keys & Keychains", Icon = "key", Color = "bg-yellow-100 text-yellow-800" },
+        new { Id = "umbrellas", Name = "Umbrellas", Icon = "umbrella", Color = "bg-cyan-100 text-cyan-800" },
+        new { Id = "books", Name = "Books & Notebooks", Icon = "book-open", Color = "bg-emerald-100 text-emerald-800" },
+        new { Id = "supplies", Name = "School Supplies", Icon = "pen-tool", Color = "bg-teal-100 text-teal-800" },
+        new { Id = "clothing", Name = "Clothing & Accessories", Icon = "shirt", Color = "bg-pink-100 text-pink-800" },
+        new { Id = "documents", Name = "Documents & Permits", Icon = "file-text", Color = "bg-slate-100 text-slate-800" },
+        new { Id = "tumblers", Name = "Water Bottles & Tumblers", Icon = "cup-soda", Color = "bg-sky-100 text-sky-800" },
+        new { Id = "other", Name = "Other Belongings", Icon = "package", Color = "bg-gray-100 text-gray-800" }
+    };
+
+    string GetCategoryName(string catId) => categories.FirstOrDefault(c => c.Id == catId)?.Name ?? "Other Belongings";
+    string GetCategoryIcon(string catId) => categories.FirstOrDefault(c => c.Id == catId)?.Icon ?? "package";
+    string GetCategoryColor(string catId) => categories.FirstOrDefault(c => c.Id == catId)?.Color ?? "bg-gray-100 text-gray-800";
+
+    string GetStatusBadgeClasses(string status) => status switch
+    {
+        "Missing" => "bg-red-100 text-red-800 border-red-200",
+        "Unclaimed" => "bg-blue-100 text-blue-800 border-blue-200",
+        "Claim Pending" => "bg-orange-100 text-orange-800 border-orange-200",
+        "Successfully Returned" => "bg-emerald-100 text-emerald-800 border-emerald-200",
+        _ => "bg-gray-100 text-gray-800 border-gray-200"
+    };
+
+    string GetStatusDotClasses(string status) => status switch
+    {
+        "Missing" => "bg-red-600",
+        "Unclaimed" => "bg-blue-600",
+        "Claim Pending" => "bg-orange-500",
+        "Successfully Returned" => "bg-emerald-600",
+        _ => "bg-gray-500"
+    };
 }
 
 @if (user == null)
 {
-    <!-- PUBLIC LANDING AND AUTHENTICATION VIEW -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-pup-maroon flex items-center justify-center text-pup-gold font-bold">
-                    <i data-lucide="compass" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <span class="font-extrabold text-xl text-pup-maroon">Isko<span class="text-pup-charcoal">Find</span></span>
-                    <span class="block text-[10px] font-bold uppercase text-gray-400 -mt-1">PUP LOST AND FOUND</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="document.getElementById('auth-modal').classList.remove('hidden')" class="px-4 py-2 text-sm font-bold text-pup-maroon hover:bg-pup-maroon/5 rounded-xl">Log In</button>
-                <button type="button" onclick="document.getElementById('register-modal').classList.remove('hidden')" class="px-4 py-2 text-sm font-bold bg-pup-maroon text-white rounded-xl hover:bg-pup-dark">Register</button>
-            </div>
-        </div>
-    </header>
-
-    <section class="bg-gradient-to-br from-pup-maroon via-pup-dark to-[#3b0000] text-white py-20 px-4">
-        <div class="max-w-5xl mx-auto text-center space-y-6">
-            <span class="inline-block px-4 py-1.5 rounded-full bg-white/10 text-pup-gold text-xs font-bold">
-                Polytechnic University of the Philippines • Centralized Lost &amp; Found
-            </span>
-            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight">
-                Lost something? <span class="text-pup-gold">Let's find it together.</span>
-            </h1>
-            <p class="text-lg text-gray-200 max-w-2xl mx-auto">
-                “A safer and smarter way for PUP students to report, discover, and recover lost belongings. Connecting Iskolars, one recovered item at a time.”
-            </p>
-            <div class="flex flex-wrap justify-center gap-3 pt-4">
-                <button type="button" onclick="document.getElementById('auth-modal').classList.remove('hidden')" class="px-6 py-3.5 bg-pup-gold text-pup-charcoal font-bold rounded-xl shadow-lg hover:bg-pup-goldDark">
-                    Report a Missing Item
-                </button>
-                <button type="button" onclick="document.getElementById('auth-modal').classList.remove('hidden')" class="px-6 py-3.5 bg-white text-pup-maroon font-bold rounded-xl shadow-lg hover:bg-gray-100">
-                    Report a Found Item
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- LOGIN MODAL -->
-    <div id="auth-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-extrabold text-gray-900">Iskolar Sign In</h2>
-                <button type="button" onclick="document.getElementById('auth-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-700">✕</button>
-            </div>
-            <form asp-controller="Home" asp-action="Login" method="post" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">PUP Institutional Email</label>
-                    <input type="email" name="email" required placeholder="name@iskolarngbayan.pup.edu.ph" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Password</label>
-                    <input type="password" name="password" required placeholder="••••••••" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
-                </div>
-                <button type="submit" class="w-full py-3 bg-pup-maroon text-white font-bold rounded-xl hover:bg-pup-dark">Sign In</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- REGISTRATION MODAL -->
-    <div id="register-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-extrabold text-gray-900">PUP Student Registration</h2>
-                <button type="button" onclick="document.getElementById('register-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-700">✕</button>
-            </div>
-            <form asp-controller="Home" asp-action="Register" method="post" class="space-y-3">
-                <input type="text" name="fullName" required placeholder="Full Name" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="text" name="studentNumber" required placeholder="PUP Student Number (Private)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="email" name="email" required placeholder="PUP Email (name@iskolarngbayan.pup.edu.ph)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="text" name="campus" value="PUP Sta. Mesa (Main Campus)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="text" name="college" required placeholder="College / Department (e.g., CCIS)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="text" name="programYear" required placeholder="Program &amp; Year Level (e.g., BSIT 3-1)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="password" name="password" required placeholder="Password" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <button type="submit" class="w-full py-3 bg-pup-maroon text-white font-bold rounded-xl">Create Account</button>
-            </form>
-        </div>
-    </div>
-}
-
-@if (user != null)
-{
-    <!-- AUTHENTICATED MVC DASHBOARD -->
+    <!-- ========================================================= -->
+    <!-- PUBLIC LANDING PAGE & AUTHENTICATION MODALS               -->
+    <!-- ========================================================= -->
     <div class="min-h-screen flex flex-col">
-        <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-pup-maroon text-pup-gold flex items-center justify-center">
-                        <i data-lucide="compass" class="w-5 h-5"></i>
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <a href="#top" class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-pup-maroon flex items-center justify-center text-pup-gold shadow-md">
+                        <i data-lucide="compass" class="w-6 h-6"></i>
                     </div>
-                    <span class="font-extrabold text-xl text-pup-maroon">Isko<span class="text-pup-charcoal">Find</span></span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <span class="text-xs font-semibold text-gray-600 hidden sm:inline">Mabuhay, @user.FullName (@Model.CurrentUserRole)</span>
-                    <button type="button" onclick="document.getElementById('report-modal').classList.remove('hidden')" class="px-4 py-2 bg-pup-maroon text-white text-xs font-bold rounded-xl hover:bg-pup-dark">
-                        + Report Item
+                    <div>
+                        <span class="font-display font-extrabold text-xl tracking-tight text-pup-maroon">Isko<span class="text-pup-charcoal">Find</span></span>
+                        <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wider text-gray-500 -mt-1">PUP Lost & Found</span>
+                    </div>
+                </a>
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
+                    <a href="#how-it-works" class="hover:text-pup-maroon transition">How It Works</a>
+                    <a href="#recent-items" class="hover:text-pup-maroon transition">Recent Items</a>
+                    <a href="#guidelines" class="hover:text-pup-maroon transition">Guidelines</a>
+                    <a href="#faq" class="hover:text-pup-maroon transition">FAQ</a>
+                </nav>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="openAuthModal('login')" class="px-4 py-2 text-pup-maroon font-semibold text-sm hover:bg-pup-maroon/5 rounded-xl transition">
+                        Log In
                     </button>
-                    <form asp-controller="Home" asp-action="Logout" method="post">
-                        <button type="submit" class="px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 rounded-xl">Logout</button>
-                    </form>
+                    <button type="button" onclick="openAuthModal('register')" class="px-4 py-2 bg-pup-maroon text-white text-sm font-semibold rounded-xl hover:bg-pup-dark transition shadow-sm">
+                        Register
+                    </button>
                 </div>
             </div>
         </header>
 
-        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-            <!-- SEARCH AND FILTER -->
-            <form method="get" asp-controller="Home" asp-action="Index" class="bg-white p-4 rounded-2xl border border-gray-200 flex flex-wrap gap-3 items-center">
-                <input type="text" name="search" value="@Model.SearchQuery" placeholder="Search missing or found items..." class="flex-1 min-w-[200px] px-4 py-2 border rounded-xl text-sm" />
-                <select name="tab" class="px-3 py-2 border rounded-xl text-xs font-semibold">
-                    <option value="all" selected="@(Model.ActiveTab == "all")">All Items</option>
-                    <option value="missing" selected="@(Model.ActiveTab == "missing")">Missing Items</option>
-                    <option value="found" selected="@(Model.ActiveTab == "found")">Found Items</option>
-                    <option value="recovered" selected="@(Model.ActiveTab == "recovered")">Recovered Items</option>
-                </select>
-                <button type="submit" class="px-5 py-2 bg-pup-maroon text-white text-xs font-bold rounded-xl">Filter</button>
-            </form>
-
-            <!-- FEED GRID -->
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach (var item in Model.Items)
-                {
-                    var posterName = item.User?.FullName ?? "PUP Iskolar";
-                    var imagePath = item.Images?.FirstOrDefault()?.ImagePath;
-
-                    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col">
-                        <div class="p-4 bg-gray-100 flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase text-white @(item.ItemType == "missing" ? "bg-red-600" : "bg-blue-700")">
-                                @item.ItemType
-                            </span>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white border">@item.Status</span>
+        <!-- Hero Section -->
+        <section id="top" class="relative overflow-hidden bg-gradient-to-br from-pup-maroon via-pup-dark to-[#3b0000] text-white py-16 sm:py-24">
+            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#FFC107 1.5px, transparent 1.5px); background-size: 28px 28px;"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-pup-gold text-xs font-semibold tracking-wide">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            Exclusively for Polytechnic University of the Philippines Students
                         </div>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                            Lost something? <br />
+                            <span class="text-pup-gold">Let's find it together.</span>
+                        </h1>
+                        <p class="text-lg sm:text-xl text-gray-200 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                            “A safer and smarter way for PUP students to report, discover, and recover lost belongings. Connecting Iskolars, one recovered item at a time.”
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                            <button type="button" onclick="openAuthModal('login')" class="px-6 py-3.5 bg-pup-gold text-pup-charcoal font-bold rounded-xl hover:bg-pup-goldDark transition shadow-lg flex items-center gap-2">
+                                <i data-lucide="search" class="w-5 h-5"></i>
+                                Report a Missing Item
+                            </button>
+                            <button type="button" onclick="openAuthModal('login')" class="px-6 py-3.5 bg-white text-pup-maroon font-bold rounded-xl hover:bg-gray-100 transition shadow-lg flex items-center gap-2">
+                                <i data-lucide="hand-heart" class="w-5 h-5"></i>
+                                Report a Found Item
+                            </button>
+                            <a href="#recent-items" class="px-6 py-3.5 bg-white/10 border border-white/25 text-white font-semibold rounded-xl hover:bg-white/20 transition flex items-center gap-2">
+                                Browse Items
+                            </a>
+                        </div>
+                    </div>
 
-                        @if (!string.IsNullOrWhiteSpace(imagePath))
-                        {
-                            <img src="@imagePath" alt="@item.Title" class="h-44 w-full object-cover @(item.BlurSensitive && item.UserId != user.Id ? "blur-sm" : "")" />
-                        }
-
-                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-                            <div>
-                                <h3 class="font-bold text-lg text-gray-900">@item.Title</h3>
-                                <p class="text-xs text-gray-600 mt-1">@item.Description</p>
-                                <div class="mt-3 text-xs text-gray-500 space-y-1">
-                                    <p><strong>Location:</strong> @item.Location</p>
-                                    @if (!string.IsNullOrWhiteSpace(item.SpecificSpot))
-                                    {
-                                        <p><strong>Specific spot:</strong> @item.SpecificSpot</p>
-                                    }
-                                    <p><strong>Date:</strong> @item.DateOccurred.ToString("yyyy-MM-dd") • @item.DateOccurred.ToString("HH:mm")</p>
-                                    <p><strong>Posted by:</strong> @posterName</p>
+                    <!-- Live Recovery Stats Showcase -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                            <div class="flex items-center justify-between border-b border-white/15 pb-4">
+                                <div>
+                                    <p class="text-xs uppercase tracking-wider text-pup-gold font-semibold">PUP Campus Impact</p>
+                                    <h3 class="text-xl font-bold mt-0.5">Live Recovery Statistics</h3>
+                                </div>
+                                <div class="w-12 h-12 rounded-2xl bg-pup-gold/20 text-pup-gold flex items-center justify-center">
+                                    <i data-lucide="award" class="w-6 h-6"></i>
                                 </div>
                             </div>
-
-                            <div class="pt-3 border-t border-gray-100 flex gap-2">
-                                @if (item.UserId != user.Id && item.ItemType == "found" && item.Status != "Successfully Returned")
-                                {
-                                    <button type="button" data-item-id="@item.ItemId" data-item-title="@item.Title" onclick="openClaimForm(this.dataset.itemId, this.dataset.itemTitle)" class="flex-1 py-2 bg-pup-maroon text-white text-xs font-bold rounded-xl">Claim This Item</button>
-                                }
-
-                                @if (item.UserId == user.Id && item.Status != "Successfully Returned")
-                                {
-                                    <form asp-controller="Home" asp-action="MarkReturned" method="post" class="flex-1">
-                                        <input type="hidden" name="itemId" value="@item.ItemId" />
-                                        <button type="submit" class="w-full py-2 bg-emerald-700 text-white text-xs font-bold rounded-xl">Mark Returned</button>
-                                    </form>
-                                }
+                            <div class="grid grid-cols-3 gap-4 text-center">
+                                <div class="bg-black/25 rounded-2xl p-4">
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-pup-gold">@Model.TotalReturnedCount</p>
+                                    <p class="text-xs text-gray-300 mt-1">Items Reunited</p>
+                                </div>
+                                <div class="bg-black/25 rounded-2xl p-4">
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-white">@Model.TotalFoundCount</p>
+                                    <p class="text-xs text-gray-300 mt-1">Found & Safe</p>
+                                </div>
+                                <div class="bg-black/25 rounded-2xl p-4">
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-red-300">@Model.TotalMissingCount</p>
+                                    <p class="text-xs text-gray-300 mt-1">Active Search</p>
+                                </div>
+                            </div>
+                            <div class="bg-white/10 rounded-2xl p-4 flex items-center gap-3 text-sm">
+                                <i data-lucide="sparkles" class="w-5 h-5 text-pup-gold shrink-0"></i>
+                                <p class="text-gray-200">Verified PUP accounts and secret-detail ownership verification protect every handover on campus.</p>
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section id="how-it-works" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest text-pup-maroon">Simple & Secure Workflow</span>
+                <h2 class="text-3xl font-extrabold text-gray-900 mt-2">How IskoFind Works</h2>
+                <p class="text-gray-600 mt-2">Designed specifically for Sintang Paaralan with privacy protection and ownership verification.</p>
+            </div>
+            <div class="grid md:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-xl bg-pup-maroon/10 text-pup-maroon flex items-center justify-center mb-4">
+                        <i data-lucide="user-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-900 mb-2">1. Verify PUP Account</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Sign in with your PUP institutional email so every post comes from a verified Iskolar.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-xl bg-pup-maroon/10 text-pup-maroon flex items-center justify-center mb-4">
+                        <i data-lucide="file-plus-2" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-900 mb-2">2. Report Missing or Found</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Post details, campus landmarks, and photos. Sensitive ID info can be blurred automatically.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-xl bg-pup-maroon/10 text-pup-maroon flex items-center justify-center mb-4">
+                        <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-900 mb-2">3. Verify Ownership</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Claimants answer unique identifying questions before private handover details are finalized.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-xl bg-pup-maroon/10 text-pup-maroon flex items-center justify-center mb-4">
+                        <i data-lucide="handshake" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-900 mb-2">4. Safe Campus Handover</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Meet at public campus spots like the Lagoon, Library Lobby, or Main Gate Security.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recently Posted Items Preview -->
+        <section id="recent-items" class="py-16 bg-white border-y border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-pup-maroon">Community Feed Preview</span>
+                        <h2 class="text-3xl font-extrabold text-gray-900 mt-1">Recently Posted Items</h2>
+                    </div>
+                    <button type="button" onclick="openAuthModal('login')" class="text-pup-maroon font-bold text-sm flex items-center gap-1.5 hover:underline">
+                        Sign In to View All Reports <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                @if (!Model.Items.Any())
+                {
+                    <div class="bg-pup-bg rounded-3xl border border-gray-200 p-10 text-center text-sm text-gray-500">
+                        No reports posted yet. Register with your PUP Webmail to post the first lost or found report!
+                    </div>
+                }
+                else
+                {
+                    <div class="grid md:grid-cols-3 gap-6">
+                        @foreach (var item in Model.Items.Take(3))
+                        {
+                            var imgPath = item.Images?.FirstOrDefault()?.ImagePath;
+                            var isMissing = item.ItemType == "missing";
+                            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                                <div class="relative h-48 bg-gray-100 overflow-hidden cursor-pointer" onclick="openAuthModal('login')">
+                                    @if (!string.IsNullOrWhiteSpace(imgPath))
+                                    {
+                                        <img src="@imgPath" alt="@item.Title" class="w-full h-full object-cover @(item.BlurSensitive ? "id-privacy-blur" : "")" />
+                                    }
+                                    else
+                                    {
+                                        <div class="w-full h-full flex flex-col items-center justify-center bg-pup-maroon/5 text-pup-maroon">
+                                            <i data-lucide="@GetCategoryIcon(item.Category)" class="w-12 h-12 mb-2 opacity-70"></i>
+                                            <span class="text-xs font-semibold">@GetCategoryName(item.Category)</span>
+                                        </div>
+                                    }
+                                    <span class="absolute top-3 left-3 px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider shadow-sm @(isMissing ? "bg-red-600 text-white" : "bg-blue-700 text-white")">
+                                        @item.ItemType
+                                    </span>
+                                    <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border @GetStatusBadgeClasses(item.Status)">
+                                        <span class="w-1.5 h-1.5 rounded-full @GetStatusDotClasses(item.Status)"></span>
+                                        @item.Status
+                                    </span>
+                                </div>
+                                <div class="p-4 flex-1 flex flex-col">
+                                    <span class="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold mb-2 @GetCategoryColor(item.Category)">
+                                        <i data-lucide="@GetCategoryIcon(item.Category)" class="w-3 h-3"></i> @GetCategoryName(item.Category)
+                                    </span>
+                                    <h3 class="font-bold text-gray-900 text-base line-clamp-1">@item.Title</h3>
+                                    <p class="text-xs text-gray-600 line-clamp-2 mt-1 mb-3 flex-1">@item.Description</p>
+                                    <div class="text-xs text-gray-500 border-t border-gray-100 pt-3 flex items-center justify-between">
+                                        <span class="truncate"><i data-lucide="map-pin" class="w-3.5 h-3.5 inline text-pup-maroon"></i> @item.Location</span>
+                                        <button type="button" onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg bg-pup-maroon text-white text-xs font-semibold hover:bg-pup-dark">Details</button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
                 }
             </div>
-        </main>
+        </section>
+
+        <!-- Guidelines & FAQ -->
+        <section id="guidelines" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="bg-white p-8 rounded-3xl border border-gray-200 shadow-sm">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-pup-gold/20 text-pup-maroon flex items-center justify-center">
+                            <i data-lucide="book-marked" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900">Iskolar Community Guidelines</h3>
+                    </div>
+                    <ul class="space-y-4 text-sm text-gray-700">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <span><strong>Protect Privacy:</strong> Always blur student numbers, addresses, and sensitive ID details before publishing photos.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <span><strong>Withhold One Secret Detail:</strong> Keep one unique trait undisclosed so genuine owners can prove ownership.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <span><strong>Meet in Public Campus Areas:</strong> Conduct handovers at the Main Gate Security Office, Library Lobby, or Charlie del Rosario Building.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <span><strong>Zero Tolerance for False Claims:</strong> Attempting to claim items that do not belong to you will result in immediate account suspension.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div id="faq" class="space-y-4">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Frequently Asked Questions</h3>
+                    <details class="group bg-white border border-gray-200 rounded-2xl p-5 open:border-pup-maroon transition">
+                        <summary class="font-bold text-gray-900 cursor-pointer flex items-center justify-between list-none">
+                            <span>Who can use IskoFind?</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-gray-500 group-open:rotate-180 transition"></i>
+                        </summary>
+                        <p class="text-sm text-gray-600 mt-3 leading-relaxed">Only verified students, faculty, and authorized personnel of the Polytechnic University of the Philippines with a valid PUP email address.</p>
+                    </details>
+                    <details class="group bg-white border border-gray-200 rounded-2xl p-5 open:border-pup-maroon transition">
+                        <summary class="font-bold text-gray-900 cursor-pointer flex items-center justify-between list-none">
+                            <span>Is my PUP Student Number visible to everyone?</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-gray-500 group-open:rotate-180 transition"></i>
+                        </summary>
+                        <p class="text-sm text-gray-600 mt-3 leading-relaxed">No. Your student number is kept strictly confidential for institutional verification and is never displayed publicly on your posts.</p>
+                    </details>
+                    <details class="group bg-white border border-gray-200 rounded-2xl p-5 open:border-pup-maroon transition">
+                        <summary class="font-bold text-gray-900 cursor-pointer flex items-center justify-between list-none">
+                            <span>What if I surrendered the item to the PUP Security Office?</span>
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-gray-500 group-open:rotate-180 transition"></i>
+                        </summary>
+                        <p class="text-sm text-gray-600 mt-3 leading-relaxed">You can still post a Found Item report on IskoFind and select "Surrendered to Security Office" as the current custody location so the owner knows where to pick it up.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <footer class="bg-pup-charcoal text-gray-300 py-10 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-pup-maroon flex items-center justify-center text-pup-gold">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-display font-bold text-white text-lg">IskoFind</span>
+                </div>
+                <p class="text-xs text-gray-400 text-center">Polytechnic University of the Philippines • Centralized Student Lost & Found Platform</p>
+                <div class="flex gap-4 text-xs">
+                    <button type="button" onclick="openAuthModal('login')" class="hover:text-pup-gold">Student Login</button>
+                    <button type="button" onclick="openAuthModal('register')" class="hover:text-pup-gold">Register</button>
+                </div>
+            </div>
+        </footer>
     </div>
 
-    <!-- REPORT ITEM MODAL -->
-    <div id="report-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <!-- LOGIN MODAL -->
+    <div id="auth-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-gray-200 fade-in">
             <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-extrabold">Report Lost or Found Item</h2>
-                <button type="button" onclick="document.getElementById('report-modal').classList.add('hidden')" class="text-gray-400">✕</button>
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-pup-maroon flex items-center justify-center text-pup-gold">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-gray-900">Iskolar Sign In</h2>
+                </div>
+                <button type="button" onclick="closeAuthModals()" class="p-1.5 text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <form asp-controller="Home" asp-action="CreateReport" method="post" enctype="multipart/form-data" class="space-y-3">
-                <select name="type" class="w-full px-3.5 py-2 border rounded-xl text-sm font-bold">
-                    <option value="found">I Found an Item</option>
-                    <option value="missing">I Lost an Item</option>
-                </select>
-                <input type="text" name="title" required placeholder="Item Name (e.g., Maroon Aquaflask)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <select name="category" class="w-full px-3.5 py-2 border rounded-xl text-sm">
-                    <option value="ids">Student IDs &amp; Cards</option>
-                    <option value="wallets">Wallets &amp; Purses</option>
-                    <option value="phones">Mobile Phones</option>
-                    <option value="electronics">Electronic Devices</option>
-                    <option value="tumblers">Water Bottles &amp; Tumblers</option>
-                    <option value="other">Other Belongings</option>
-                </select>
-                <textarea name="description" required rows="3" placeholder="Color, brand, stickers, condition..." class="w-full px-3.5 py-2 border rounded-xl text-sm"></textarea>
-                <input type="text" name="location" required placeholder="Campus Wing / Landmark (e.g., Lagoon, South Wing)" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="text" name="specificSpot" placeholder="Floor / Room / Stall" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <input type="file" name="photoFile" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs" />
-                <label class="flex items-center gap-2 text-xs">
-                    <input type="checkbox" name="blurSensitive" value="true" /> Blur sensitive ID details
-                </label>
-                <button type="submit" class="w-full py-3 bg-pup-maroon text-white font-bold rounded-xl">Publish Report</button>
+            <p class="text-xs text-gray-500 mb-5">Sign in with your PUP institutional email to report or claim items.</p>
+            <form asp-controller="Home" asp-action="Login" method="post" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">PUP Institutional Email</label>
+                    <input type="email" name="email" required placeholder="name@iskolarngbayan.pup.edu.ph" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Password</label>
+                    <input type="password" name="password" required placeholder="••••••••" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                </div>
+                <button type="submit" class="w-full py-3 bg-pup-maroon text-white font-bold rounded-xl hover:bg-pup-dark transition shadow-md">Sign In</button>
             </form>
+            <p class="mt-5 text-center text-xs text-gray-600">
+                New to IskoFind?
+                <button type="button" onclick="openAuthModal('register')" class="font-bold text-pup-maroon hover:underline">Register with PUP Webmail</button>
+            </p>
         </div>
     </div>
 
-    <!-- CLAIM MODAL -->
-    <div id="claim-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
-            <h3 class="text-lg font-extrabold mb-1">Verify Ownership</h3>
-            <p id="claim-item-title" class="text-xs text-pup-maroon font-bold mb-4"></p>
-            <form asp-controller="Home" asp-action="SubmitClaim" method="post" class="space-y-3">
-                <input type="hidden" id="claim-item-id" name="itemId" />
-                <textarea name="explanation" required rows="2" placeholder="Why does this item belong to you?" class="w-full px-3.5 py-2 border rounded-xl text-sm"></textarea>
-                <textarea name="uniqueDetails" required rows="2" placeholder="Unique identifying marks or contents..." class="w-full px-3.5 py-2 border rounded-xl text-sm"></textarea>
-                <input type="text" name="lostDateLocation" required placeholder="Date &amp; location lost" class="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                <div class="flex gap-2 pt-2">
-                    <button type="button" onclick="document.getElementById('claim-modal').classList.add('hidden')" class="flex-1 py-2 border rounded-xl text-xs font-bold">Cancel</button>
-                    <button type="submit" class="flex-1 py-2 bg-pup-maroon text-white rounded-xl text-xs font-bold">Submit Claim</button>
+    <!-- REGISTRATION MODAL -->
+    <div id="register-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-gray-200 fade-in my-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-extrabold text-gray-900">Create PUP Iskolar Account</h2>
+                <button type="button" onclick="closeAuthModals()" class="p-1.5 text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form asp-controller="Home" asp-action="Register" method="post" class="space-y-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Full Name *</label>
+                        <input type="text" name="fullName" required placeholder="Juan Dela Cruz" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">PUP Student Number</label>
+                        <input type="text" name="studentNumber" placeholder="2023-00000-MN-0" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                        <p class="text-[11px] text-gray-500 mt-0.5">Kept private & hidden publicly</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">PUP Institutional Email *</label>
+                    <input type="email" name="email" required placeholder="juandelacruz@iskolarngbayan.pup.edu.ph" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Campus / Branch</label>
+                        <select name="campus" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-pup-maroon focus:outline-none">
+                            @foreach (var c in campuses)
+                            {
+                                <option value="@c">@c</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">College / Department</label>
+                        <select name="college" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-pup-maroon focus:outline-none">
+                            @foreach (var col in colleges)
+                            {
+                                <option value="@col">@col</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Program & Year Level</label>
+                        <input type="text" name="programYear" placeholder="e.g., BS Computer Science - 3rd Year" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Password *</label>
+                        <input type="password" name="password" required minlength="6" placeholder="Min. 6 characters" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 bg-pup-maroon text-white font-bold rounded-xl hover:bg-pup-dark transition shadow-md">Create Iskolar Account</button>
+            </form>
+            <p class="mt-4 text-center text-xs text-gray-600">
+                Already have an account?
+                <button type="button" onclick="openAuthModal('login')" class="font-bold text-pup-maroon hover:underline">Sign In</button>
+            </p>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+            function openAuthModal(mode) {
+                document.getElementById('auth-modal').classList.toggle('hidden', mode !== 'login');
+                document.getElementById('register-modal').classList.toggle('hidden', mode !== 'register');
+                lucide.createIcons();
+            }
+            function closeAuthModals() {
+                document.getElementById('auth-modal').classList.add('hidden');
+                document.getElementById('register-modal').classList.add('hidden');
+            }
+        </script>
+    }
+}
+else
+{
+    <!-- ========================================================= -->
+    <!-- AUTHENTICATED APPLICATION SHELL (SIDEBAR + DASHBOARD)     -->
+    <!-- ========================================================= -->
+    var pendingClaimsToReview = Model.Claims.Count(c => c.FinderId == user.Id && c.Status == "Pending");
+    var avatarUrl = !string.IsNullOrWhiteSpace(user.AvatarUrl)
+        ? user.AvatarUrl
+        : $"https://api.dicebear.com/7.x/initials/svg?seed={Uri.EscapeDataString(user.FullName)}";
+
+    <div class="min-h-screen flex bg-pup-bg">
+        <!-- Desktop Collapsible Sidebar -->
+        <aside id="desktop-sidebar" class="hidden lg:flex flex-col w-64 bg-white border-r border-gray-200 sticky top-0 h-screen transition-all duration-200 z-30 shrink-0">
+            <div class="h-16 px-4 flex items-center justify-between border-b border-gray-100">
+                <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2.5 overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl bg-pup-maroon flex items-center justify-center text-pup-gold shrink-0 shadow-sm">
+                        <i data-lucide="compass" class="w-6 h-6"></i>
+                    </div>
+                    <div class="sidebar-label">
+                        <span class="font-display font-extrabold text-xl text-pup-maroon">Isko<span class="text-pup-charcoal">Find</span></span>
+                        <span class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider -mt-1">PUP Community</span>
+                    </div>
+                </a>
+                <button type="button" onclick="toggleSidebar()" class="p-1.5 rounded-lg text-gray-400 hover:text-pup-maroon hover:bg-gray-100" title="Toggle Sidebar">
+                    <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+                <a asp-controller="Home" asp-action="Index" asp-route-tab="all" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition @(Model.ActiveTab == "all" ? "bg-pup-maroon/10 text-pup-maroon font-bold" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium")">
+                    <i data-lucide="home" class="w-5 h-5 shrink-0"></i>
+                    <span class="sidebar-label">Home Feed</span>
+                </a>
+                <a asp-controller="Home" asp-action="Index" asp-route-tab="missing" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition @(Model.ActiveTab == "missing" ? "bg-pup-maroon/10 text-pup-maroon font-bold" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium")">
+                    <i data-lucide="search" class="w-5 h-5 shrink-0"></i>
+                    <span class="sidebar-label">Missing Items</span>
+                </a>
+                <a asp-controller="Home" asp-action="Index" asp-route-tab="found" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition @(Model.ActiveTab == "found" ? "bg-pup-maroon/10 text-pup-maroon font-bold" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium")">
+                    <i data-lucide="package-check" class="w-5 h-5 shrink-0"></i>
+                    <span class="sidebar-label">Found Items</span>
+                </a>
+
+                <button type="button" onclick="openReportModal('found')" class="w-full flex items-center gap-3 px-3.5 py-3 my-2 rounded-xl bg-pup-maroon text-white font-semibold text-sm hover:bg-pup-dark transition shadow-sm">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-pup-gold shrink-0"></i>
+                    <span class="sidebar-label">Report an Item</span>
+                </button>
+
+                <button type="button" onclick="openActivityModal('received-claims')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="folder-kanban" class="w-5 h-5 shrink-0"></i>
+                        <span class="sidebar-label">My Activity & Claims</span>
+                    </div>
+                    @if (pendingClaimsToReview > 0)
+                    {
+                        <span class="sidebar-label px-2 py-0.5 text-[11px] font-bold rounded-full bg-red-600 text-white">@pendingClaimsToReview</span>
+                    }
+                </button>
+
+                <button type="button" onclick="openMessagesModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="message-square" class="w-5 h-5 shrink-0"></i>
+                        <span class="sidebar-label">Messages</span>
+                    </div>
+                    @if (Model.Conversations.Any())
+                    {
+                        <span class="sidebar-label px-2 py-0.5 text-[11px] font-bold rounded-full bg-gray-200 text-gray-700">@Model.Conversations.Count</span>
+                    }
+                </button>
+            </nav>
+
+            <!-- User Mini Footer -->
+            <div class="p-3 border-t border-gray-100">
+                <div class="flex items-center gap-3 p-2 rounded-xl bg-gray-50">
+                    <img src="@avatarUrl" alt="@user.FullName" class="w-9 h-9 rounded-full bg-gray-200 object-cover border border-gray-200 shrink-0" />
+                    <div class="sidebar-label min-w-0 flex-1">
+                        <p class="text-xs font-bold text-gray-900 truncate">@user.FullName</p>
+                        <p class="text-[11px] text-gray-500 truncate">@(user.Campus ?? "PUP Sta. Mesa")</p>
+                    </div>
+                </div>
+                <form asp-controller="Home" asp-action="Logout" method="post" class="mt-1">
+                    <button type="submit" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-red-700 hover:bg-red-50 transition">
+                        <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+                        <span class="sidebar-label">Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content Column -->
+        <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-6">
+            <!-- Top Header -->
+            <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-gray-200 h-16 px-4 sm:px-6 flex items-center justify-between">
+                <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2.5 lg:hidden">
+                    <div class="w-9 h-9 rounded-xl bg-pup-maroon flex items-center justify-center text-pup-gold">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-display font-extrabold text-lg text-pup-maroon">Isko<span class="text-pup-charcoal">Find</span></span>
+                </a>
+
+                <div class="hidden lg:flex items-center gap-2 text-sm text-gray-500">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pup-maroon/5 text-pup-maroon font-semibold text-xs">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> @(user.Campus ?? "PUP Sta. Mesa (Main Campus)")
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 font-semibold text-xs">@Model.CurrentUserRole</span>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button type="button" onclick="openActivityModal('received-claims')" class="relative p-2.5 rounded-xl text-gray-600 hover:bg-gray-100 transition" title="Claims & Activity">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        @if (pendingClaimsToReview > 0)
+                        {
+                            <span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">@pendingClaimsToReview</span>
+                        }
+                    </button>
+                    <button type="button" onclick="openMessagesModal()" class="p-2.5 rounded-xl text-gray-600 hover:bg-gray-100 transition" title="Messages">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    </button>
+                    <div class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-gray-200 bg-white">
+                        <img src="@avatarUrl" alt="@user.FullName" class="w-7 h-7 rounded-full bg-gray-100" />
+                        <span class="hidden sm:inline text-xs font-semibold text-gray-700">@user.FullName.Split(' ')[0]</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 fade-in">
+                <!-- Personalized Welcome Banner -->
+                <div class="bg-gradient-to-r from-pup-maroon to-pup-dark rounded-3xl p-6 sm:p-8 text-white shadow-lg mb-6 relative overflow-hidden">
+                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <div>
+                            <p class="text-pup-gold text-xs font-bold uppercase tracking-wider mb-1">Mabuhay, Iskolar ng Bayan!</p>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold">Welcome back, @user.FullName.Split(' ')[0]!</h1>
+                            <p class="text-sm text-gray-200 mt-1 max-w-xl">Check recent campus reports, track your active items, or help return a fellow student's belongings today.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-3 shrink-0">
+                            <button type="button" onclick="openReportModal('missing')" class="px-5 py-3 bg-pup-gold text-pup-charcoal font-bold text-sm rounded-xl hover:bg-pup-goldDark transition shadow flex items-center gap-2">
+                                <i data-lucide="search" class="w-4 h-4"></i> Report Missing Item
+                            </button>
+                            <button type="button" onclick="openReportModal('found')" class="px-5 py-3 bg-white text-pup-maroon font-bold text-sm rounded-xl hover:bg-gray-100 transition shadow flex items-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Report Found Item
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Statistics Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="help-circle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-500">Total Missing</p>
+                            <p class="text-2xl font-extrabold text-gray-900">@Model.TotalMissingCount</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="package-search" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-500">Total Found</p>
+                            <p class="text-2xl font-extrabold text-gray-900">@Model.TotalFoundCount</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-500">Returned Items</p>
+                            <p class="text-2xl font-extrabold text-gray-900">@Model.TotalReturnedCount</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="activity" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-500">Active Reports</p>
+                            <p class="text-2xl font-extrabold text-gray-900">@Model.ActiveReportsCount</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Horizontal Quick Category Selector -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500">Browse by Category</h2>
+                        @if (Model.CategoryFilter != "all")
+                        {
+                            <a asp-controller="Home" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-search="@Model.SearchQuery" asp-route-campus="@Model.CampusFilter" asp-route-location="@Model.LocationFilter" class="text-xs text-pup-maroon font-semibold hover:underline">Clear Category</a>
+                        }
+                    </div>
+                    <div class="flex gap-2.5 overflow-x-auto pb-2">
+                        <a asp-controller="Home" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-category="all" asp-route-search="@Model.SearchQuery" asp-route-campus="@Model.CampusFilter" asp-route-location="@Model.LocationFilter"
+                           class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition @(Model.CategoryFilter == "all" ? "bg-pup-maroon text-white border-pup-maroon" : "bg-white text-gray-700 border-gray-200 hover:border-pup-maroon")">
+                            All Categories
+                        </a>
+                        @foreach (var cat in categories)
+                        {
+                            <a asp-controller="Home" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-category="@cat.Id" asp-route-search="@Model.SearchQuery" asp-route-campus="@Model.CampusFilter" asp-route-location="@Model.LocationFilter"
+                               class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition @(Model.CategoryFilter == cat.Id ? "bg-pup-maroon text-white border-pup-maroon" : "bg-white text-gray-700 border-gray-200 hover:border-pup-maroon")">
+                                <i data-lucide="@cat.Icon" class="w-3.5 h-3.5"></i>
+                                @cat.Name
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <!-- Search & Advanced Filters Card -->
+                <form method="get" asp-controller="Home" asp-action="Index" class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm mb-6 space-y-4">
+                    <input type="hidden" name="category" value="@Model.CategoryFilter" />
+                    <div class="flex flex-col md:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" name="search" value="@Model.SearchQuery" placeholder="Search by item name, brand, color, building, or keyword..." class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                        </div>
+                        <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                            <select name="campus" class="px-3 py-2.5 border border-gray-300 rounded-xl text-xs font-medium bg-white focus:ring-2 focus:ring-pup-maroon">
+                                <option value="all" selected="@(Model.CampusFilter == "all")">All PUP Campuses</option>
+                                @foreach (var c in campuses)
+                                {
+                                    <option value="@c" selected="@(Model.CampusFilter == c)">@c</option>
+                                }
+                            </select>
+                            <select name="location" class="px-3 py-2.5 border border-gray-300 rounded-xl text-xs font-medium bg-white focus:ring-2 focus:ring-pup-maroon">
+                                <option value="all" selected="@(Model.LocationFilter == "all")">All Buildings / Spots</option>
+                                @foreach (var l in locations)
+                                {
+                                    <option value="@l" selected="@(Model.LocationFilter == l)">@l</option>
+                                }
+                            </select>
+                            <select name="sort" class="px-3 py-2.5 border border-gray-300 rounded-xl text-xs font-medium bg-white focus:ring-2 focus:ring-pup-maroon">
+                                <option value="recent" selected="@(Model.SortBy == "recent")">Most Recent</option>
+                                <option value="oldest" selected="@(Model.SortBy == "oldest")">Oldest Posts</option>
+                                <option value="recovered" selected="@(Model.SortBy == "recovered")">Recently Recovered</option>
+                            </select>
+                            <button type="submit" class="px-5 py-2.5 bg-pup-maroon text-white text-xs font-bold rounded-xl hover:bg-pup-dark transition">Apply</button>
+                        </div>
+                    </div>
+
+                    <!-- Feed Switch Tabs -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
+                        <div class="flex flex-wrap gap-1.5">
+                            @{
+                                var tabs = new[]
+                                {
+                                    new { Id = "all", Label = "All Items" },
+                                    new { Id = "missing", Label = "Missing Items" },
+                                    new { Id = "found", Label = "Found Items" },
+                                    new { Id = "recovered", Label = "Recovered Items" }
+                                };
+                            }
+                            @foreach (var t in tabs)
+                            {
+                                <button type="submit" name="tab" value="@t.Id" class="px-4 py-1.5 rounded-xl text-xs font-bold transition @(Model.ActiveTab == t.Id ? "bg-pup-maroon text-white shadow-sm" : "bg-gray-100 text-gray-600 hover:bg-gray-200")">
+                                    @t.Label
+                                </button>
+                            }
+                        </div>
+                        <a asp-controller="Home" asp-action="Index" class="text-xs text-gray-500 hover:text-pup-maroon font-medium">Reset All Filters</a>
+                    </div>
+                </form>
+
+                <!-- Community Feed Grid -->
+                @if (!Model.Items.Any())
+                {
+                    <div class="bg-white rounded-3xl border border-gray-200 p-12 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="search-x" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900">No matching items found</h3>
+                        <p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Try adjusting your search keywords or clearing your campus and category filters.</p>
+                        <a asp-controller="Home" asp-action="Index" class="inline-block mt-4 px-5 py-2.5 bg-pup-maroon text-white text-xs font-bold rounded-xl hover:bg-pup-dark">Clear Filters</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        @foreach (var item in Model.Items)
+                        {
+                            var posterName = item.User?.FullName ?? "PUP Iskolar";
+                            var posterCollege = item.User?.College ?? "PUP Community";
+                            var posterAvatar = !string.IsNullOrWhiteSpace(item.User?.AvatarUrl)
+                                ? item.User.AvatarUrl
+                                : $"https://api.dicebear.com/7.x/initials/svg?seed={Uri.EscapeDataString(posterName)}";
+                            var imagePath = item.Images?.FirstOrDefault()?.ImagePath;
+                            var isMissing = item.ItemType == "missing";
+                            var isOwner = item.UserId == user.Id;
+                            var isSaved = Model.SavedItemIds.Contains(item.ItemId);
+
+                            var itemJson = JsonSerializer.Serialize(new
+                            {
+                                itemId = item.ItemId,
+                                userId = item.UserId,
+                                title = item.Title,
+                                description = item.Description,
+                                categoryName = GetCategoryName(item.Category),
+                                categoryIcon = GetCategoryIcon(item.Category),
+                                itemType = item.ItemType,
+                                dateOccurred = item.DateOccurred.ToString("MMM dd, yyyy • hh:mm tt"),
+                                campus = item.Campus,
+                                location = item.Location,
+                                specificSpot = item.SpecificSpot ?? "",
+                                currentCustody = item.CurrentCustody ?? "",
+                                distinguishingFeatures = item.DistinguishingFeatures ?? "",
+                                secretDetail = isOwner ? (item.SecretDetail ?? "") : "",
+                                blurSensitive = item.BlurSensitive && !isOwner,
+                                status = item.Status,
+                                imagePath = imagePath ?? "",
+                                posterName = posterName,
+                                posterCollege = posterCollege,
+                                posterAvatar = posterAvatar,
+                                isOwner = isOwner
+                            });
+
+                            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md hover:border-pup-maroon/40 transition flex flex-col group">
+                                <!-- Image Header -->
+                                <div class="relative h-48 bg-gray-100 overflow-hidden cursor-pointer" data-item='@Html.Raw(itemJson)' onclick="openItemDetailsModal(JSON.parse(this.dataset.item))">
+                                    @if (!string.IsNullOrWhiteSpace(imagePath))
+                                    {
+                                        <img src="@imagePath" alt="@item.Title" class="w-full h-full object-cover group-hover:scale-105 transition duration-300 @(item.BlurSensitive && !isOwner ? "id-privacy-blur" : "")" />
+                                    }
+                                    else
+                                    {
+                                        <div class="w-full h-full flex flex-col items-center justify-center bg-pup-maroon/5 text-pup-maroon">
+                                            <i data-lucide="@GetCategoryIcon(item.Category)" class="w-12 h-12 mb-2 opacity-75"></i>
+                                            <span class="text-xs font-semibold">@GetCategoryName(item.Category)</span>
+                                        </div>
+                                    }
+
+                                    <div class="absolute top-3 left-3">
+                                        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider shadow-sm @(isMissing ? "bg-red-600 text-white" : "bg-blue-700 text-white")">
+                                            @(isMissing ? "Missing" : "Found")
+                                        </span>
+                                    </div>
+
+                                    <div class="absolute top-3 right-3">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border @GetStatusBadgeClasses(item.Status)">
+                                            <span class="w-1.5 h-1.5 rounded-full @GetStatusDotClasses(item.Status)"></span>
+                                            @item.Status
+                                        </span>
+                                    </div>
+
+                                    @if (item.BlurSensitive && !isOwner)
+                                    {
+                                        <div class="absolute bottom-2 left-2 right-2 bg-black/75 text-white text-[10px] px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                                            <i data-lucide="eye-off" class="w-3.5 h-3.5 text-pup-gold shrink-0"></i>
+                                            <span>Sensitive ID details blurred for student privacy</span>
+                                        </div>
+                                    }
+                                </div>
+
+                                <!-- Card Body -->
+                                <div class="p-4 flex-1 flex flex-col">
+                                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold @GetCategoryColor(item.Category)">
+                                            <i data-lucide="@GetCategoryIcon(item.Category)" class="w-3 h-3"></i> @GetCategoryName(item.Category)
+                                        </span>
+                                        <span class="text-[11px] text-gray-400">@item.CreatedAt.ToString("MMM dd")</span>
+                                    </div>
+
+                                    <h3 data-item='@Html.Raw(itemJson)' onclick="openItemDetailsModal(JSON.parse(this.dataset.item))" class="font-bold text-gray-900 text-base line-clamp-1 cursor-pointer hover:text-pup-maroon transition">
+                                        @item.Title
+                                    </h3>
+                                    <p class="text-xs text-gray-600 line-clamp-2 mt-1 mb-3 flex-1">@item.Description</p>
+
+                                    <div class="space-y-1.5 text-xs text-gray-500 border-t border-gray-100 pt-3 mb-3">
+                                        <div class="flex items-center gap-1.5 truncate">
+                                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-pup-maroon shrink-0"></i>
+                                            <span class="truncate">@item.Location</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-gray-400 shrink-0"></i>
+                                            <span>@(isMissing ? "Lost" : "Found"): @item.DateOccurred.ToString("MMM dd, yyyy • HH:mm")</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between pt-2 border-t border-gray-100 gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <img src="@posterAvatar" alt="@posterName" class="w-6 h-6 rounded-full bg-gray-100 shrink-0" />
+                                            <span class="text-xs font-medium text-gray-700 truncate">@posterName</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <form asp-controller="Home" asp-action="ToggleFavorite" method="post" class="inline">
+                                                <input type="hidden" name="itemId" value="@item.ItemId" />
+                                                <button type="submit" class="p-1.5 rounded-lg border @(isSaved ? "bg-amber-50 border-amber-300 text-amber-600" : "border-gray-200 text-gray-400 hover:text-pup-maroon")" title="Save Post">
+                                                    <i data-lucide="bookmark" class="w-3.5 h-3.5 @(isSaved ? "fill-current" : "")"></i>
+                                                </button>
+                                            </form>
+                                            <button type="button" data-item='@Html.Raw(itemJson)' onclick="openItemDetailsModal(JSON.parse(this.dataset.item))" class="px-3 py-1.5 rounded-lg bg-pup-maroon text-white text-xs font-semibold hover:bg-pup-dark transition">
+                                                Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </main>
+        </div>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 z-40 px-2 py-1.5 flex items-center justify-around shadow-lg">
+            <a asp-controller="Home" asp-action="Index" asp-route-tab="all" class="flex flex-col items-center p-1.5 rounded-xl @(Model.ActiveTab == "all" ? "text-pup-maroon font-bold" : "text-gray-500")">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5">Home</span>
+            </a>
+            <a asp-controller="Home" asp-action="Index" asp-route-tab="missing" class="flex flex-col items-center p-1.5 rounded-xl @(Model.ActiveTab == "missing" ? "text-pup-maroon font-bold" : "text-gray-500")">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5">Missing</span>
+            </a>
+            <button type="button" onclick="openReportModal('found')" class="flex flex-col items-center -mt-6">
+                <div class="p-3.5 rounded-2xl bg-pup-maroon text-pup-gold shadow-lg border-4 border-white">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                </div>
+                <span class="text-[10px] font-bold text-pup-maroon mt-0.5">Report</span>
+            </button>
+            <button type="button" onclick="openMessagesModal()" class="flex flex-col items-center p-1.5 rounded-xl text-gray-500">
+                <i data-lucide="message-square" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5">Messages</span>
+            </button>
+            <button type="button" onclick="openActivityModal('received-claims')" class="flex flex-col items-center p-1.5 rounded-xl text-gray-500">
+                <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5">Activity</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ITEM DETAILS MODAL                                        -->
+    <!-- ========================================================= -->
+    <div id="details-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200 fade-in">
+            <div id="details-modal-body" class="p-6 sm:p-8"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- REPORT MISSING OR FOUND MODAL (WITH LIVE IMAGE PREVIEW)   -->
+    <!-- ========================================================= -->
+    <div id="report-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-200 fade-in">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-5">
+                <div>
+                    <h2 id="report-modal-heading" class="text-xl font-extrabold text-gray-900">Report a Found Item</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Provide clear details to help reunite belongings across PUP.</p>
+                </div>
+                <button type="button" onclick="document.getElementById('report-modal').classList.add('hidden')" class="p-1.5 text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form asp-controller="Home" asp-action="CreateReport" method="post" enctype="multipart/form-data" class="space-y-4">
+                <div class="inline-flex bg-gray-100 p-1 rounded-xl w-full sm:w-auto">
+                    <button type="button" id="btn-type-found" onclick="setReportType('found')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold bg-pup-maroon text-white shadow">I Found an Item</button>
+                    <button type="button" id="btn-type-missing" onclick="setReportType('missing')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold text-gray-700">I Lost an Item</button>
+                </div>
+                <input type="hidden" id="report-type-input" name="type" value="found" />
+
+                <!-- Photo Upload with Live Preview -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1.5">Item Photo (JPG, PNG, WEBP up to 5MB)</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-2xl p-4 text-center hover:border-pup-maroon transition bg-gray-50/60">
+                        <input type="file" id="report-photo-input" name="photoFile" accept=".jpg,.jpeg,.png,.webp" onchange="previewReportPhoto(event)" class="hidden" />
+                        <div id="report-photo-preview-box" class="hidden mb-3">
+                            <img id="report-photo-preview-img" src="" alt="Preview" class="max-h-44 mx-auto rounded-xl shadow border border-gray-200 object-contain" />
+                        </div>
+                        <button type="button" onclick="document.getElementById('report-photo-input').click()" class="px-4 py-2 bg-white border border-gray-300 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 shadow-sm inline-flex items-center gap-1.5">
+                            <i data-lucide="image-plus" class="w-4 h-4 text-pup-maroon"></i> Choose Image File
+                        </button>
+                    </div>
+                    <label id="blur-option-row" class="mt-2.5 flex items-center gap-2.5 text-xs text-gray-700 bg-amber-50 border border-amber-200 p-3 rounded-xl cursor-pointer">
+                        <input type="checkbox" name="blurSensitive" value="true" class="rounded text-pup-maroon focus:ring-pup-maroon w-4 h-4" />
+                        <span><strong>Privacy Protection:</strong> Apply protective blur over sensitive Student ID numbers or personal documents.</span>
+                    </label>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Item Name / Title *</label>
+                        <input type="text" name="title" required placeholder="e.g., Aquaflask 32oz Maroon Tumbler" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Category *</label>
+                        <select name="category" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-pup-maroon focus:outline-none">
+                            @foreach (var cat in categories)
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Detailed Description *</label>
+                    <textarea name="description" rows="3" required placeholder="Describe color, brand, size, condition, stickers..." class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none"></textarea>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Date & Time Occurred *</label>
+                        <input type="datetime-local" name="dateOccurred" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Campus Landmark / Wing *</label>
+                        <select name="location" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-pup-maroon focus:outline-none">
+                            @foreach (var l in locations)
+                            {
+                                <option value="@l">@l</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Specific Floor, Room, or Spot</label>
+                    <input type="text" name="specificSpot" placeholder="e.g., 3rd Floor Filipiniana Section, Table 4" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                </div>
+
+                <div id="found-extra-fields" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Current Item Custody</label>
+                        <select name="currentCustody" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-pup-maroon focus:outline-none">
+                            <option value="With Finder (Meet on campus)">With Finder (Meet on campus)</option>
+                            <option value="Surrendered to Main Gate Security Office">Surrendered to Main Gate Security Office</option>
+                            <option value="Surrendered to OSAS Lost & Found Desk">Surrendered to OSAS Lost & Found Desk</option>
+                            <option value="Left with Library / Building Guard">Left with Library / Building Guard</option>
+                        </select>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+                        <label class="block text-xs font-bold uppercase text-blue-900 mb-1">Withheld Verification Detail (Private from Public)</label>
+                        <input type="text" name="secretDetail" placeholder="e.g., Name written on bottom cap, lockscreen wallpaper, or contents inside" class="w-full px-3.5 py-2 border border-blue-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                        <p class="text-[11px] text-blue-800 mt-1">Only visible to you so you can verify the true owner during claims.</p>
+                    </div>
+                </div>
+
+                <div id="missing-extra-fields" class="hidden">
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Distinguishing Features</label>
+                    <input type="text" name="distinguishingFeatures" placeholder="e.g., Scratches on back, specific keychain, or unique contents" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="document.getElementById('report-modal').classList.add('hidden')" class="px-4 py-2.5 border border-gray-300 rounded-xl text-xs font-bold text-gray-700">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 bg-pup-maroon text-white font-bold text-xs rounded-xl hover:bg-pup-dark shadow-md">Publish Report</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <script>
-        function openClaimForm(id, title) {
-            document.getElementById('claim-item-id').value = id;
-            document.getElementById('claim-item-title').textContent = title;
-            document.getElementById('claim-modal').classList.remove('hidden');
-        }
-    </script>
+    <!-- ========================================================= -->
+    <!-- OWNERSHIP VERIFICATION CLAIM MODAL                        -->
+    <!-- ========================================================= -->
+    <div id="claim-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-gray-200 fade-in">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
+                <div>
+                    <h3 class="text-lg font-extrabold text-gray-900">Ownership Verification Claim</h3>
+                    <p id="claim-item-title" class="text-xs text-pup-maroon font-bold mt-0.5"></p>
+                </div>
+                <button type="button" onclick="document.getElementById('claim-modal').classList.add('hidden')" class="p-1 text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form asp-controller="Home" asp-action="SubmitClaim" method="post" class="space-y-4">
+                <input type="hidden" id="claim-item-id" name="itemId" />
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Why does this item belong to you? *</label>
+                    <textarea name="explanation" required rows="2" placeholder="Explain when and how you lost this item..." class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Unique Identifying Proof (Secret Detail) *</label>
+                    <textarea name="uniqueDetails" required rows="2" placeholder="Mention hidden marks, contents inside, serial number, or stickers..." class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Approximate Date & Location Lost *</label>
+                    <input type="text" name="lostDateLocation" required placeholder="e.g., Dec 2, around 10:00 AM at Library 3rd Floor" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="document.getElementById('claim-modal').classList.add('hidden')" class="flex-1 py-2.5 border border-gray-300 rounded-xl text-xs font-bold text-gray-700">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-pup-maroon text-white rounded-xl text-xs font-bold hover:bg-pup-dark shadow">Submit Claim</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MY ACTIVITY & CLAIMS REVIEW MODAL                         -->
+    <!-- ========================================================= -->
+    <div id="activity-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-200 fade-in">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-gray-900">My Activity & Ownership Claims</h2>
+                    <p class="text-xs text-gray-500">Review incoming ownership claims and track your submitted claims.</p>
+                </div>
+                <button type="button" onclick="document.getElementById('activity-modal').classList.add('hidden')" class="p-1.5 text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            @{
+                var receivedClaims = Model.Claims.Where(c => c.FinderId == user.Id).ToList();
+                var sentClaims = Model.Claims.Where(c => c.ClaimantId == user.Id).ToList();
+            }
+
+            <div class="space-y-6">
+                <div>
+                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-pup-maroon mb-3">Claims to Review (@receivedClaims.Count)</h3>
+                    @if (!receivedClaims.Any())
+                    {
+                        <p class="text-xs text-gray-500 bg-gray-50 p-4 rounded-2xl border border-gray-100">No incoming claims on your found item reports yet.</p>
+                    }
+                    else
+                    {
+                        <div class="space-y-3">
+                            @foreach (var c in receivedClaims)
+                            {
+                                <div class="border border-gray-200 rounded-2xl p-4 space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="text-xs font-bold text-pup-maroon">Claimant: @(c.Claimant?.FullName ?? "PUP Student")</span>
+                                            <h4 class="font-bold text-sm text-gray-900">@(c.Item?.Title ?? "Item")</h4>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-gray-100">@c.Status</span>
+                                    </div>
+                                    <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                                        <div class="bg-gray-50 p-3 rounded-xl">
+                                            <p class="font-bold text-gray-500 uppercase mb-1">Explanation</p>
+                                            <p>@c.Explanation</p>
+                                        </div>
+                                        <div class="bg-blue-50 p-3 rounded-xl">
+                                            <p class="font-bold text-blue-800 uppercase mb-1">Unique Proof Provided</p>
+                                            <p class="text-blue-950 font-medium">@c.UniqueDetails</p>
+                                            @if (!string.IsNullOrWhiteSpace(c.Item?.SecretDetail))
+                                            {
+                                                <p class="mt-2 pt-2 border-t border-blue-200 text-purple-900"><strong>Your Secret Note:</strong> @c.Item.SecretDetail</p>
+                                            }
+                                        </div>
+                                    </div>
+                                    @if (c.Status == "Pending")
+                                    {
+                                        <div class="flex justify-end gap-2">
+                                            <form asp-controller="Home" asp-action="ProcessClaim" method="post" class="inline">
+                                                <input type="hidden" name="claimId" value="@c.ClaimId" />
+                                                <input type="hidden" name="decision" value="Rejected" />
+                                                <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100">Reject</button>
+                                            </form>
+                                            <form asp-controller="Home" asp-action="ProcessClaim" method="post" class="inline">
+                                                <input type="hidden" name="claimId" value="@c.ClaimId" />
+                                                <input type="hidden" name="decision" value="Approved" />
+                                                <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">Approve Claim</button>
+                                            </form>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-gray-700 mb-3">My Submitted Claims (@sentClaims.Count)</h3>
+                    @if (!sentClaims.Any())
+                    {
+                        <p class="text-xs text-gray-500 bg-gray-50 p-4 rounded-2xl border border-gray-100">You haven't submitted any ownership claims yet.</p>
+                    }
+                    else
+                    {
+                        <div class="space-y-3">
+                            @foreach (var c in sentClaims)
+                            {
+                                <div class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between">
+                                    <div>
+                                        <h4 class="font-bold text-sm text-gray-900">@(c.Item?.Title ?? "Item")</h4>
+                                        <p class="text-xs text-gray-500">Finder: @(c.Finder?.FullName ?? "PUP Student") • @c.CreatedAt.ToString("MMM dd, yyyy")</p>
+                                    </div>
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold @(c.Status == "Approved" ? "bg-emerald-100 text-emerald-800" : c.Status == "Rejected" ? "bg-red-100 text-red-800" : "bg-orange-100 text-orange-800")">
+                                        @c.Status
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- DIRECT MESSAGING MODAL                                    -->
+    <!-- ========================================================= -->
+    <div id="messages-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-200 fade-in">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-gray-900">Campus Direct Messages</h2>
+                    <p class="text-xs text-gray-500">Coordinate safe public handovers with fellow PUP Iskolars.</p>
+                </div>
+                <button type="button" onclick="document.getElementById('messages-modal').classList.add('hidden')" class="p-1.5 text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            @if (!Model.Conversations.Any())
+            {
+                <div class="text-center py-10 text-xs text-gray-500">
+                    No messages yet. Open any lost or found item's <strong>Details</strong> card to message the poster.
+                </div>
+            }
+            else
+            {
+                <div class="space-y-4">
+                    @foreach (var conv in Model.Conversations)
+                    {
+                        var peer = conv.Participants.FirstOrDefault(p => p.UserId != user.Id)?.User;
+                        var peerId = peer?.Id ?? "";
+                        <div class="border border-gray-200 rounded-2xl overflow-hidden">
+                            <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-bold text-gray-900">@(peer?.FullName ?? "PUP Student")</p>
+                                    <p class="text-[11px] font-semibold text-pup-maroon">Re: @(conv.Item?.Title ?? "Item")</p>
+                                </div>
+                                <span class="text-[11px] text-gray-400">@conv.Messages.Count msg(s)</span>
+                            </div>
+                            <div class="p-4 space-y-2 max-h-48 overflow-y-auto bg-pup-bg/40">
+                                @foreach (var m in conv.Messages.OrderBy(x => x.SentAt))
+                                {
+                                    var mine = m.SenderId == user.Id;
+                                    <div class="flex @(mine ? "justify-end" : "justify-start")">
+                                        <div class="max-w-[80%] rounded-2xl px-3.5 py-2 text-xs @(mine ? "bg-pup-maroon text-white" : "bg-white border border-gray-200 text-gray-800")">
+                                            <p>@m.MessageContent</p>
+                                            <span class="block text-[9px] mt-1 opacity-75">@m.SentAt.ToString("MMM dd, HH:mm")</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <form asp-controller="Home" asp-action="SendMessage" method="post" class="p-3 bg-white border-t border-gray-100 flex gap-2">
+                                <input type="hidden" name="itemId" value="@conv.ItemId" />
+                                <input type="hidden" name="receiverId" value="@peerId" />
+                                <input type="text" name="messageContent" required placeholder="Reply to arrange campus meetup..." class="flex-1 px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-pup-maroon focus:outline-none" />
+                                <button type="submit" class="px-4 py-2 bg-pup-maroon text-white rounded-xl text-xs font-bold hover:bg-pup-dark">Send</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+            const antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+            function toggleSidebar() {
+                const sidebar = document.getElementById('desktop-sidebar');
+                sidebar.classList.toggle('w-64');
+                sidebar.classList.toggle('w-20');
+                document.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden'));
+            }
+
+            function openReportModal(type) {
+                setReportType(type || 'found');
+                document.getElementById('report-modal').classList.remove('hidden');
+                lucide.createIcons();
+            }
+
+            function setReportType(type) {
+                const isFound = type === 'found';
+                document.getElementById('report-type-input').value = type;
+                document.getElementById('report-modal-heading').textContent = isFound ? 'Report a Found Item' : 'Report a Missing Item';
+
+                const btnFound = document.getElementById('btn-type-found');
+                const btnMissing = document.getElementById('btn-type-missing');
+                btnFound.className = isFound
+                    ? 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold bg-pup-maroon text-white shadow'
+                    : 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold text-gray-700';
+                btnMissing.className = !isFound
+                    ? 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold bg-pup-maroon text-white shadow'
+                    : 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold text-gray-700';
+
+                document.getElementById('found-extra-fields').classList.toggle('hidden', !isFound);
+                document.getElementById('blur-option-row').classList.toggle('hidden', !isFound);
+                document.getElementById('missing-extra-fields').classList.toggle('hidden', isFound);
+            }
+
+            function previewReportPhoto(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    document.getElementById('report-photo-preview-img').src = evt.target.result;
+                    document.getElementById('report-photo-preview-box').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function openClaimForm(id, title) {
+                document.getElementById('details-modal').classList.add('hidden');
+                document.getElementById('claim-item-id').value = id;
+                document.getElementById('claim-item-title').textContent = 'Claiming: ' + title;
+                document.getElementById('claim-modal').classList.remove('hidden');
+                lucide.createIcons();
+            }
+
+            function openActivityModal() {
+                document.getElementById('activity-modal').classList.remove('hidden');
+                lucide.createIcons();
+            }
+
+            function openMessagesModal() {
+                document.getElementById('messages-modal').classList.remove('hidden');
+                lucide.createIcons();
+            }
+
+            function openItemDetailsModal(item) {
+                const isFound = item.itemType === 'found';
+                const imgHtml = item.imagePath
+                    ? `<img src="${item.imagePath}" class="w-full h-56 object-cover rounded-2xl border border-gray-200 ${item.blurSensitive ? 'id-privacy-blur' : ''}" />`
+                    : '';
+
+                let actionsHtml = '';
+                if (!item.isOwner && item.status !== 'Successfully Returned') {
+                    actionsHtml = `
+                                    <form action="/Home/SendMessage" method="post" class="pt-3 border-t border-gray-100 space-y-2">
+                                        <input type="hidden" name="__RequestVerificationToken" value="${antiForgeryToken}" />
+                                        <input type="hidden" name="itemId" value="${item.itemId}" />
+                                        <input type="hidden" name="receiverId" value="${item.userId}" />
+                                        <label class="block text-xs font-bold text-gray-700">Message ${item.posterName}</label>
+                                        <div class="flex gap-2">
+                                            <input type="text" name="messageContent" required placeholder="${isFound ? 'Hi! I think this item belongs to me.' : 'Hello! I may have found your item.'}" class="flex-1 px-3.5 py-2 border border-gray-300 rounded-xl text-xs" />
+                                            <button type="submit" class="px-4 py-2 bg-gray-900 text-white text-xs font-bold rounded-xl hover:bg-black">Send</button>
+                                        </div>
+                                    </form>
+                                    ${isFound ? `
+                                        <button type="button" onclick="openClaimForm(${item.itemId}, '${item.title.replace(/'/g, "\\'")}')" class="w-full py-3 bg-pup-maroon text-white font-bold text-sm rounded-xl hover:bg-pup-dark transition shadow-md mt-3">
+                                            Claim This Item (Verify Ownership)
+                                        </button>
+                                    ` : ''}
+                                `;
+                } else if (item.isOwner && item.status !== 'Successfully Returned') {
+                    actionsHtml = `
+                                    <div class="flex flex-wrap gap-2 pt-3 border-t border-gray-100">
+                                        ${isFound ? `
+                                            <form action="/Home/MarkReturned" method="post" class="flex-1">
+                                                <input type="hidden" name="__RequestVerificationToken" value="${antiForgeryToken}" />
+                                                <input type="hidden" name="itemId" value="${item.itemId}" />
+                                                <button type="submit" class="w-full py-2.5 px-4 bg-emerald-700 text-white font-bold text-xs rounded-xl hover:bg-emerald-800">Mark as Successfully Returned</button>
+                                            </form>
+                                        ` : ''}
+                                        <form action="/Home/DeleteReport" method="post">
+                                            <input type="hidden" name="__RequestVerificationToken" value="${antiForgeryToken}" />
+                                            <input type="hidden" name="itemId" value="${item.itemId}" />
+                                            <button type="submit" class="py-2.5 px-4 bg-red-50 text-red-700 font-bold text-xs rounded-xl hover:bg-red-100">Delete Post</button>
+                                        </form>
+                                    </div>
+                                `;
+                }
+
+                document.getElementById('details-modal-body').innerHTML = `
+                                <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
+                                    <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase ${isFound ? 'bg-blue-700 text-white' : 'bg-red-600 text-white'}">${item.itemType} • ${item.status}</span>
+                                    <button type="button" onclick="document.getElementById('details-modal').classList.add('hidden')" class="p-1.5 text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+                                </div>
+                                <div class="space-y-4">
+                                    ${imgHtml}
+                                    <div>
+                                        <span class="text-xs font-bold text-pup-maroon">${item.categoryName}</span>
+                                        <h2 class="text-2xl font-extrabold text-gray-900 mt-0.5">${item.title}</h2>
+                                        <p class="text-sm text-gray-700 mt-2 leading-relaxed">${item.description}</p>
+                                    </div>
+                                    <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                                        <div class="p-3 bg-gray-50 rounded-xl">
+                                            <p class="font-bold text-gray-400 uppercase">Campus & Landmark</p>
+                                            <p class="font-bold text-gray-800 mt-0.5">${item.campus}</p>
+                                            <p class="text-pup-maroon font-semibold">${item.location} ${item.specificSpot ? '(' + item.specificSpot + ')' : ''}</p>
+                                        </div>
+                                        <div class="p-3 bg-gray-50 rounded-xl">
+                                            <p class="font-bold text-gray-400 uppercase">Date & Time</p>
+                                            <p class="font-bold text-gray-800 mt-0.5">${item.dateOccurred}</p>
+                                        </div>
+                                    </div>
+                                    ${item.currentCustody ? `<div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900"><strong>Current Custody:</strong> ${item.currentCustody}</div>` : ''}
+                                    ${item.distinguishingFeatures ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-950"><strong>Distinguishing Features:</strong> ${item.distinguishingFeatures}</div>` : ''}
+                                    ${item.secretDetail ? `<div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-xs text-purple-900"><strong>Your Private Verification Note:</strong> ${item.secretDetail}</div>` : ''}
+                                    <div class="flex items-center gap-3 pt-2">
+                                        <img src="${item.posterAvatar}" class="w-10 h-10 rounded-full border border-gray-200" />
+                                        <div>
+                                            <p class="text-xs font-bold text-gray-900">${item.posterName}</p>
+                                            <p class="text-[11px] text-gray-500">${item.posterCollege}</p>
+                                        </div>
+                                    </div>
+                                    ${actionsHtml}
+                                </div>
+                            `;
+                document.getElementById('details-modal').classList.remove('hidden');
+                lucide.createIcons();
+            }
+        </script>
+    }
 }

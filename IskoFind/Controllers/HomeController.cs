@@ -4,13 +4,13 @@ using IskoFind.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using IskoFind.Models.ViewModels;
 
 using AppClaim = IskoFind.Models.Entities.Claim;
 using AppConversation = IskoFind.Models.Entities.Conversation;
 
 namespace IskoFind.Controllers
 {
-
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
@@ -43,9 +43,17 @@ namespace IskoFind.Controllers
             string tab = "all",
             string search = "",
             string category = "all",
-            string campus = "all")
+            string campus = "all",
+            string location = "all",
+            string sort = "recent")
         {
             var user = await _userManager.GetUserAsync(User);
+
+            // Compute summary stats across all database records
+            var totalMissing = await _context.Items.CountAsync(i => i.ItemType == "missing" && i.Status != "Successfully Returned");
+            var totalFound = await _context.Items.CountAsync(i => i.ItemType == "found" && i.Status != "Successfully Returned");
+            var totalReturned = await _context.Items.CountAsync(i => i.Status == "Successfully Returned");
+            var activeReports = await _context.Items.CountAsync(i => i.Status != "Successfully Returned");
 
             var query = _context.Items
                 .AsNoTracking()
@@ -53,59 +61,55 @@ namespace IskoFind.Controllers
                 .Include(i => i.Images)
                 .AsQueryable();
 
-            // Filter by item type or status.
             if (tab == "missing")
-            {
                 query = query.Where(i => i.ItemType == "missing");
-            }
             else if (tab == "found")
-            {
                 query = query.Where(i => i.ItemType == "found");
-            }
             else if (tab == "recovered")
-            {
                 query = query.Where(i => i.Status == "Successfully Returned");
-            }
 
-            // Search.
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var searchTerm = search.Trim();
-
                 query = query.Where(i =>
                     i.Title.Contains(searchTerm) ||
                     i.Description.Contains(searchTerm) ||
-                    i.Location.Contains(searchTerm));
+                    i.Location.Contains(searchTerm) ||
+                    (i.SpecificSpot != null && i.SpecificSpot.Contains(searchTerm)));
             }
 
-            // Category filter.
             if (category != "all")
-            {
                 query = query.Where(i => i.Category == category);
-            }
 
-            // Campus filter.
             if (campus != "all")
-            {
                 query = query.Where(i => i.Campus == campus);
-            }
 
-            var items = await query
-                .OrderByDescending(i => i.CreatedAt)
-                .ToListAsync();
+            if (location != "all")
+                query = query.Where(i => i.Location == location);
+
+            query = sort switch
+            {
+                "oldest" => query.OrderBy(i => i.CreatedAt),
+                "recovered" => query.OrderByDescending(i => i.Status == "Successfully Returned").ThenByDescending(i => i.CreatedAt),
+                _ => query.OrderByDescending(i => i.CreatedAt)
+            };
+
+            var items = await query.ToListAsync();
 
             var claims = new List<AppClaim>();
             var conversations = new List<AppConversation>();
+            var savedItemIds = new List<int>();
             var userRole = "STUDENT";
 
             if (user != null)
             {
                 claims = await _context.Claims
                     .AsNoTracking()
-                    .Where(c =>
-                        c.ClaimantId == user.Id ||
-                        c.FinderId == user.Id)
+                    .Where(c => c.ClaimantId == user.Id || c.FinderId == user.Id)
                     .Include(c => c.Item)
+                    .Include(c => c.Claimant)
+                    .Include(c => c.Finder)
+                    .OrderByDescending(c => c.CreatedAt)
                     .ToListAsync();
 
                 conversations = await _context.Conversations
@@ -115,6 +119,13 @@ namespace IskoFind.Controllers
                     .Include(c => c.Participants)
                         .ThenInclude(p => p.User)
                     .Include(c => c.Messages)
+                    .OrderByDescending(c => c.CreatedAt)
+                    .ToListAsync();
+
+                savedItemIds = await _context.Set<Favorite>()
+                    .AsNoTracking()
+                    .Where(f => f.UserId == user.Id)
+                    .Select(f => f.ItemId)
                     .ToListAsync();
 
                 if (await _userManager.IsInRoleAsync(user, "Admin"))
@@ -130,10 +141,17 @@ namespace IskoFind.Controllers
                 Items = items,
                 Claims = claims,
                 Conversations = conversations,
+                SavedItemIds = savedItemIds,
                 ActiveTab = tab,
                 SearchQuery = search,
                 CategoryFilter = category,
-                CampusFilter = campus
+                CampusFilter = campus,
+                LocationFilter = location,
+                SortBy = sort,
+                TotalMissingCount = totalMissing,
+                TotalFoundCount = totalFound,
+                TotalReturnedCount = totalReturned,
+                ActiveReportsCount = activeReports
             };
 
             return View(vm);
@@ -379,7 +397,6 @@ namespace IskoFind.Controllers
 
                 _context.Items.Add(item);
                 await _context.SaveChangesAsync();
-
             }
             catch (InvalidDataException ex)
             {
@@ -494,6 +511,46 @@ namespace IskoFind.Controllers
         }
 
         // ----------------------------------------------------
+        // PROCESS OWNERSHIP CLAIM
+        // ----------------------------------------------------
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ProcessClaim(int claimId, string decision)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction(nameof(Index));
+
+            var claim = await _context.Claims
+                .Include(c => c.Item)
+                .FirstOrDefaultAsync(c => c.ClaimId == claimId);
+
+            if (claim == null || claim.FinderId != user.Id)
+            {
+                TempData["ToastError"] = "Unauthorized or claim not found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (decision == "Approved")
+            {
+                claim.Status = "Approved";
+                claim.Item.Status = "Claim Pending";
+                TempData["ToastSuccess"] = "Claim approved! Coordinate campus handover via Messages.";
+            }
+            else if (decision == "Rejected")
+            {
+                claim.Status = "Rejected";
+                var otherPending = await _context.Claims.AnyAsync(c =>
+                    c.ItemId == claim.ItemId && c.ClaimId != claimId && c.Status == "Pending");
+                if (!otherPending) claim.Item.Status = "Unclaimed";
+                TempData["ToastSuccess"] = "Claim rejected.";
+            }
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ----------------------------------------------------
         // MARK ITEM AS RETURNED
         // ----------------------------------------------------
 
@@ -537,6 +594,123 @@ namespace IskoFind.Controllers
             await _context.SaveChangesAsync();
 
             TempData["ToastSuccess"] = "Item marked as Successfully Returned!";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ----------------------------------------------------
+        // BOOKMARKS / FAVORITES
+        // ----------------------------------------------------
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleFavorite(int itemId)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction(nameof(Index));
+
+            var favSet = _context.Set<Favorite>();
+            var existing = await favSet.FirstOrDefaultAsync(f => f.UserId == user.Id && f.ItemId == itemId);
+
+            if (existing != null)
+            {
+                favSet.Remove(existing);
+                TempData["ToastSuccess"] = "Removed from saved posts.";
+            }
+            else
+            {
+                favSet.Add(new Favorite { UserId = user.Id, ItemId = itemId, CreatedAt = DateTime.UtcNow });
+                TempData["ToastSuccess"] = "Post saved to your bookmarks.";
+            }
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ----------------------------------------------------
+        // DELETE ITEM REPORT
+        // ----------------------------------------------------
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteReport(int itemId)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction(nameof(Index));
+
+            var item = await _context.Items
+                .Include(i => i.Images)
+                .FirstOrDefaultAsync(i => i.ItemId == itemId);
+
+            if (item == null) return RedirectToAction(nameof(Index));
+
+            var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
+            if (item.UserId != user.Id && !isAdmin) return Forbid();
+
+            var webRoot = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
+            foreach (var img in item.Images)
+            {
+                var fullPath = Path.Combine(webRoot, img.ImagePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                TryDeleteUploadedImage(fullPath);
+            }
+
+            _context.Items.Remove(item);
+            await _context.SaveChangesAsync();
+
+            TempData["ToastSuccess"] = "Report deleted.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ----------------------------------------------------
+        // IN-APP MESSAGING
+        // ----------------------------------------------------
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SendMessage(int itemId, string receiverId, string messageContent)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null || string.IsNullOrWhiteSpace(messageContent))
+                return RedirectToAction(nameof(Index));
+
+            if (user.Id == receiverId)
+            {
+                TempData["ToastError"] = "You cannot message yourself.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var conversation = await _context.Conversations
+                .Include(c => c.Participants)
+                .FirstOrDefaultAsync(c =>
+                    c.ItemId == itemId &&
+                    c.Participants.Any(p => p.UserId == user.Id) &&
+                    c.Participants.Any(p => p.UserId == receiverId));
+
+            if (conversation == null)
+            {
+                conversation = new AppConversation
+                {
+                    ItemId = itemId,
+                    CreatedAt = DateTime.UtcNow,
+                    Participants = new List<ConversationParticipant>
+                    {
+                        new() { UserId = user.Id },
+                        new() { UserId = receiverId }
+                    }
+                };
+                _context.Conversations.Add(conversation);
+                await _context.SaveChangesAsync();
+            }
+
+            _context.Set<Message>().Add(new Message
+            {
+                ConversationId = conversation.ConversationId,
+                SenderId = user.Id,
+                MessageContent = messageContent.Trim(),
+                SentAt = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+            TempData["ToastSuccess"] = "Message sent!";
             return RedirectToAction(nameof(Index));
         }
 
@@ -669,6 +843,5 @@ namespace IskoFind.Controllers
                     fullPath);
             }
         }
-
     }
 }

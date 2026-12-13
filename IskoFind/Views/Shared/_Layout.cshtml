@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - IskoFind PUP</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
             tailwind.config = {
@@ -15,39 +15,82 @@
                             pup: {
                                 maroon: '#800000',
                                 dark: '#5C0000',
+                                light: '#A52A2A',
                                 gold: '#FFC107',
                                 goldDark: '#E0A800',
                                 bg: '#FAF9F6',
                                 charcoal: '#252525'
                             }
+                        },
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                            display: ['Plus Jakarta Sans', 'sans-serif']
                         }
                     }
                 }
             }
     </script>
+    <style>
+            body {
+                background-color: #FAF9F6;
+                color: #252525;
+                font-family: 'Inter', sans-serif;
+                overflow-x: hidden;
+            }
+            h1, h2, h3, .font-display {
+                font-family: 'Plus Jakarta Sans', sans-serif;
+            }
+            ::-webkit-scrollbar { width: 6px; height: 6px; }
+            ::-webkit-scrollbar-track { background: #f1f1f1; }
+            ::-webkit-scrollbar-thumb { background: #c5c5c5; border-radius: 9999px; }
+            ::-webkit-scrollbar-thumb:hover { background: #800000; }
+            .id-privacy-blur {
+                filter: blur(6px);
+                transition: filter 0.3s ease;
+            }
+            .id-privacy-blur:hover {
+                filter: blur(2px);
+            }
+            .fade-in {
+                animation: fadeIn 0.25s ease-in-out;
+            }
+            @@keyframes fadeIn {
+                from { opacity: 0; transform: translateY(6px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+    </style>
 </head>
-<body class="bg-pup-bg text-pup-charcoal antialiased">
-    @if (TempData["ToastSuccess"] != null)
-    {
-        <div id="mvc-toast" class="fixed top-4 right-4 z-50 bg-emerald-800 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-semibold">
-            @TempData["ToastSuccess"]
-        </div>
-    }
-    @if (TempData["ToastError"] != null)
-    {
-        <div id="mvc-toast" class="fixed top-4 right-4 z-50 bg-red-800 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-semibold">
-            @TempData["ToastError"]
-        </div>
-    }
+<body class="antialiased selection:bg-pup-maroon selection:text-white">
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+        @if (TempData["ToastSuccess"] != null)
+        {
+            <div class="mvc-toast pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border bg-emerald-800 text-white border-emerald-600 fade-in text-sm font-medium">
+                <i data-lucide="check-circle" class="w-5 h-5 shrink-0"></i>
+                <span class="flex-1">@TempData["ToastSuccess"]</span>
+            </div>
+        }
+        @if (TempData["ToastError"] != null)
+        {
+            <div class="mvc-toast pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border bg-red-900 text-white border-red-700 fade-in text-sm font-medium">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
+                <span class="flex-1">@TempData["ToastError"]</span>
+            </div>
+        }
+    </div>
 
     @RenderBody()
 
     <script>
             lucide.createIcons();
             setTimeout(() => {
-                const t = document.getElementById('mvc-toast');
-                if (t) t.remove();
+                document.querySelectorAll('.mvc-toast').forEach(t => {
+                    t.style.opacity = '0';
+                    t.style.transform = 'translateX(20px)';
+                    t.style.transition = 'all 0.3s ease';
+                    setTimeout(() => t.remove(), 300);
+                });
             }, 3500);
     </script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
